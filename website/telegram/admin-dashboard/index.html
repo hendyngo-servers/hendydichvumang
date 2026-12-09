@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="hendy-build" content="2026.11.26.2">
+  <meta name="hendy-build" content="2026.12.09.2">
   <meta name="theme-color" content="#f4f6fb">
   <meta name="description" content="HENDY Commerce Workspace — không gian vận hành sản phẩm, ứng dụng và dịch vụ số.">
   <title>HENDY ADMIN · CONTROL CENTER</title>
@@ -49,7 +49,7 @@
 
     /* Sidebar Navigation */
     .sidebar{
-      width:252px;height:100dvh;position:fixed;z-index:100;inset:0 auto 0 0;
+      width:248px;height:100dvh;position:fixed;z-index:100;inset:0 auto 0 0;
       display:flex;flex-direction:column;background:#ffffff;
       border-right:1px solid #e6ebf3;box-shadow:8px 0 26px rgba(26,42,72,.035);
       transition:transform .25s ease;
@@ -98,7 +98,7 @@
     .sidebar-footer a:hover{border-color:#b9c8ff;background:#f0f4ff;color:#244ed3}
 
     /* Layout & Header */
-    .main-content{position:relative;z-index:1;margin-left:252px;min-width:0;min-height:100vh;display:flex;flex-direction:column}
+    .main-content{position:relative;z-index:1;margin-left:248px;min-width:0;min-height:100vh;display:flex;flex-direction:column}
     body.auth-required .main-content{margin-left:0}
     .top-header{
       height:62px;position:sticky;top:0;z-index:80;display:flex;align-items:center;
@@ -235,7 +235,6 @@
     .audit-event b{font-size:11px;color:#33435f;display:block}
     .audit-event small{font-size:9.5px;color:#8390a5;display:block;margin-top:3px}
     code{background:#f1f4fa;color:#31517c;border-radius:4px;padding:2px 5px;font-size:10.5px;overflow-wrap:anywhere}
-    .multi-agent-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#f6f8fc;border:1px solid #e2e8f2;border-radius:10px;padding:11px;color:#1e2c46;font:11px/1.6 ui-monospace,monospace;margin:8px 0}
     .record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 
     /* Source Editor */
@@ -248,9 +247,9 @@
     .source-file small{display:block;margin-top:3px;color:#8997b0;font:10px Inter,system-ui,sans-serif}
     .source-toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:9px;border-bottom:1px solid #edf0f5}
     .source-toolbar button,.source-action{border:1px solid #dbe4f1;border-radius:8px;background:#f6f8fc;color:#425773;padding:7px 10px;font-size:10px;font-weight:780}
-    .source-editor-area{display:block;width:100%;min-height:420px;resize:vertical;border:0;background:#101827;color:#e3ecff;padding:13px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;outline:none;white-space:pre;overflow:auto}
+    .source-editor-area{display:block;width:100%;min-height:420px;resize:vertical;border:0;background:#f8faff;color:#22324a;padding:13px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;outline:none;white-space:pre;overflow:auto}
     .source-diff{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
-    .source-diff pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;border:1px solid #2b3a52;padding:10px;border-radius:9px;color:#d6e2f7;font:10px/1.5 ui-monospace,monospace}
+    .source-diff pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fb;border:1px solid #e5eaf2;padding:10px;border-radius:9px;color:#26344c;font:10px/1.5 ui-monospace,monospace}
     .source-pill{display:inline-flex;align-items:center;border:1px solid #dfe6f0;border-radius:99px;padding:3px 8px;color:#64748b;font-size:9px;font-weight:800}
     .source-empty{padding:24px 12px;color:#7b879a;font-size:11px;text-align:center}
 
@@ -264,8 +263,8 @@
     .bottom-nav,#bottom-navigation{display:none!important}
     .toast{
       position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:300;
-      max-width:min(94vw,520px);padding:10px 15px;border:1px solid #22314a;border-radius:10px;
-      background:#18243a;color:#fff;box-shadow:0 10px 28px rgba(25,41,68,.2);font-size:11px;
+      max-width:min(94vw,520px);padding:10px 15px;border:1px solid #e5eaf2;border-radius:10px;
+      background:#fff;color:#182338;box-shadow:0 10px 28px rgba(25,41,68,.2);font-size:11px;
       opacity:0;pointer-events:none;transition:opacity .2s;
     }
     .toast.show{opacity:1}
@@ -290,8 +289,9 @@
       .record-top{flex-direction:column}
     }
   </style>
+  <link rel="stylesheet" href="/styles/buttons.css?v=2026.12.09.2">
 </head>
-<body>
+<body class="hendy-admin-modern-layout">
   <aside class="sidebar" id="admin-sidebar" aria-label="Điều hướng quản trị HENDY">
     <div class="sidebar-header">
       <div class="logo-icon" aria-hidden="true"><span>H</span></div>
@@ -326,12 +326,9 @@
         <button class="menu-item" type="button" data-admin-tab="modules"><span class="menu-icon">🧩</span>Tệp & module</button>
       </details>
       <details class="nav-group">
-        <summary class="nav-group-title"><span class="group-mark">05</span>Studio & tự động hóa</summary>
+        <summary class="nav-group-title"><span class="group-mark">05</span>Tác vụ & nội dung</summary>
         <button class="menu-item" type="button" data-admin-tab="code-telegram"><span class="menu-icon">📡</span>Code Telegram</button>
         <button class="menu-item" type="button" data-admin-tab="video-jobs"><span class="menu-icon">🎬</span>Video Jobs</button>
-        <button class="menu-item" type="button" data-admin-tab="ai-media"><span class="menu-icon">✨</span>AI Studio</button>
-        <button class="menu-item" type="button" data-admin-tab="ai-cover"><span class="menu-icon">🎤</span>AI Cover / RVC</button>
-        <button class="menu-item" type="button" data-admin-tab="multi-agent"><span class="menu-icon">🧠</span>Multi-Agent</button>
       </details>
       <details class="nav-group">
         <summary class="nav-group-title"><span class="group-mark">06</span>Hệ thống & cấu hình</summary>
@@ -346,7 +343,7 @@
     </div>
   </aside>
 
-  <main class="main-content">
+  <main class="main-content hendy-admin-shell">
     <header class="top-header">
       <div class="top-header-left">
         <button class="menu-toggle" id="menu-button" type="button" aria-label="Mở menu quản trị">☰</button>
@@ -418,8 +415,32 @@
     admin:['Bảng điều khiển Admin','Quản lý sản phẩm, đơn hàng, thành viên và cấu hình.']
   };
 
+  const adminTabTitles = {
+    overview:['Tổng quan vận hành','Các chỉ số và hàng đợi cần ưu tiên xử lý.'],
+    users:['Thành viên & tài khoản','Tra cứu Telegram ID, trạng thái truy cập và số dư thành viên.'],
+    orders:['Đơn hàng','Theo dõi trạng thái, ghi chú và nội dung bàn giao đơn hàng.'],
+    payments:['Nạp tiền','Đối soát yêu cầu nạp trước khi duyệt hoặc từ chối.'],
+    tickets:['Ticket hỗ trợ','Tiếp nhận và phản hồi các yêu cầu hỗ trợ khách hàng.'],
+    products:['Sản phẩm & dịch vụ','Quản lý danh mục, giá, nguồn cung và điều kiện mở bán.'],
+    vouchers:['Voucher 72H','Theo dõi và xử lý yêu cầu voucher theo thời hạn.'],
+    giftcodes:['Giftcode','Tạo, quản lý và theo dõi lượt đổi giftcode.'],
+    'store-releases':['App Store · Bản phát hành','Tải lên, kiểm tra và xuất bản bản phát hành ứng dụng.'],
+    'service-readiness':['Kiểm tra sẵn sàng','Theo dõi các điều kiện cấu hình và khả năng vận hành dịch vụ.'],
+    'provider-registry':['Provider Registry','Quản lý nhà cung cấp và trạng thái kết nối dịch vụ.'],
+    'bot-menus':['Trình tạo Menu Bot','Chỉnh sửa menu và hành động hiển thị cho người dùng.'],
+    operations:['Bảo trì & nâng cấp','Điều khiển chế độ vận hành và thông báo của Bot.'],
+    proxy:['Proxy / HomeProxy','Theo dõi cấu hình và trạng thái Proxy.'],
+    modules:['Tệp & module','Quản lý các module đã được máy chủ cho phép.'],
+    'code-telegram':['Code Telegram','Theo dõi các tác vụ xử lý Code Telegram.'],
+    'video-jobs':['Video Jobs','Theo dõi hàng đợi và trạng thái xử lý video.'],
+    runtime:['Trạng thái hệ thống','Kiểm tra các thành phần runtime và cấu hình dịch vụ.'],
+    'source-control':['Mã nguồn','Duyệt, soạn thảo và ghi commit mã nguồn được cấp quyền.'],
+    settings:['Cấu hình chung','Thiết lập thông tin thương hiệu và cấu hình nghiệp vụ.'],
+    audit:['Nhật ký quản trị','Xem lại các hành động đã được ghi nhận trong hệ thống.']
+  };
+
   function statusLabel(status) {
-    return ({pending:'Chờ xử lý',processing:'Đang xử lý',completed:'Hoàn tất',approved:'Đã duyệt',rejected:'Từ chối',cancelled:'Đã hủy',refunded:'Đã hoàn tiền',open:'Mở',resolved:'Đã giải quyết',closed:'Đã đóng'})[status] || status;
+    return ({pending:'Chờ xử lý',processing:'Đang xử lý',completed:'Hoàn tất',approved:'Đã duyệt',rejected:'Từ chối',cancelled:'Đã hủy',refunded:'Đã hoàn tiền',open:'Mở',resolved:'Đã giải quyết',closed:'Đã đóng',active:'Đang hoạt động',blocked:'Đang khóa',expired:'Đã hết hạn',verified:'Đã xác minh',revoked:'Đã thu hồi',authorized:'Đã cấp quyền',failed:'Thất bại'})[status] || status;
   }
 
   function syncSidebarMenuState() {
@@ -433,6 +454,52 @@
       const hasActive = state.page === 'admin' && Array.from(group.querySelectorAll('.menu-item[data-admin-tab]'))
         .some(item => item.dataset.adminTab === state.adminTab);
       if (hasActive) group.open = true;
+      group.classList.toggle('has-active', hasActive);
+      group.querySelector(':scope > .nav-group-title')?.setAttribute('aria-expanded', String(group.open));
+    });
+  }
+
+  function animateAdminIcons(root = document) {
+    const animated = ['🧑‍💻','⚙️','⚡','🎟️','🚀','🎁','💳','🧰','🎛️','🎬','🗣️'];
+    root.querySelectorAll('.menu-icon,.banner-icon,.admin-shortcut span,.stat-icon,.overview-task-icon').forEach(node => {
+      const icon = node.textContent.trim();
+      if (!animated.includes(icon)) return;
+      node.classList.add('animated-icon');
+      node.dataset.icon = icon;
+    });
+    const selectors = '.app-banner b,.section-head h3,.section-head h4,.admin-heading h2,.admin-heading h1,.page-title h1,.card > b';
+    root.querySelectorAll(selectors).forEach(node => {
+      const textNode = Array.from(node.childNodes).find(child => child.nodeType === Node.TEXT_NODE && child.nodeValue.trim());
+      if (!textNode) return;
+      const raw = textNode.nodeValue;
+      const leading = raw.match(/^\\s*/)?.[0] || '';
+      const remainder = raw.slice(leading.length);
+      const icon = animated.find(candidate => remainder.startsWith(candidate));
+      if (!icon) return;
+      const span = document.createElement('span');
+      span.className = 'animated-icon';
+      span.dataset.icon = icon;
+      span.textContent = icon;
+      textNode.replaceWith(document.createTextNode(leading),span,document.createTextNode(remainder.slice(icon.length)));
+    });
+  }
+
+  function installAdminButtonEffects() {
+    if (document.documentElement.dataset.adminButtonEffects === 'ready') return;
+    document.documentElement.dataset.adminButtonEffects = 'ready';
+    document.addEventListener('pointerdown', event => {
+      const button = event.target.closest('button:not(:disabled)');
+      if (!button || !document.body.classList.contains('hendy-admin-modern-layout')) return;
+      const rect = button.getBoundingClientRect();
+      const diameter = Math.max(rect.width,rect.height) * 2;
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      ripple.style.width = diameter + 'px';
+      ripple.style.height = diameter + 'px';
+      ripple.style.left = (event.clientX - rect.left - diameter / 2) + 'px';
+      ripple.style.top = (event.clientY - rect.top - diameter / 2) + 'px';
+      ripple.addEventListener('animationend',() => ripple.remove(),{once:true});
+      button.appendChild(ripple);
     });
   }
 
@@ -540,47 +607,67 @@
       state.adminData.videoJobStats = result.stats || {};
     }
     if (tab === 'code-telegram') state.adminData.codeTelegram = await api('/api/admin/code-telegram');
-    if (tab === 'ai-media') state.adminData.aiMedia = await api('/api/admin/ai-media');
-    if (tab === 'ai-cover') state.adminData.aiCover = await api('/api/admin/ai-cover');
-    if (tab === 'multi-agent') state.adminData.multiAgent = await api('/api/admin/multi-agent');
   }
 
-  /* TỔNG QUAN — Giữ nguyên cấu trúc và dữ liệu như cũ */
+  /* TỔNG QUAN — Bảng điều hành sáng, ưu tiên hàng đợi cần xử lý */
   function adminOverview() {
     const d = state.adminData.overview || {};
-    return '<div class="stat-grid"><div class="stat"><small>Tổng thành viên</small><b>' + (d.users || 0) + '</b></div>' +
-      '<div class="stat"><small>Sản phẩm đang bán</small><b>' + (d.activeProducts || 0) + '</b></div>' +
-      '<div class="stat"><small>Đơn hàng 30 ngày</small><b>' + (d.ordersLast30Days || 0) + '</b></div>' +
-      '<div class="stat"><small>Ticket cần xử lý</small><b>' + (d.openTickets || 0) + '</b></div>' +
-      '<div class="stat"><small>Nạp chờ duyệt</small><b>' + (d.pendingPayments || 0) + '</b></div>' +
-      '<div class="stat"><small>Video đang chờ</small><b>' + (d.queuedVideoJobs || 0) + '</b></div></div>' +
-      '<div class="card"><div class="list-row"><b>Giá trị đơn đã hoàn tất</b><strong class="price">' + money(d.completedOrderValue) + '</strong></div>' +
-      '<div class="notice warn">Không nhập BOT1_TOKEN, DATABASE_URL hoặc secret vào biểu mẫu này. Secret hệ thống được quản lý tại Render Environment.</div></div>';
+    const metrics = [
+      ['👥','Tổng thành viên',Number(d.users || 0),'Tài khoản đã đăng ký'],
+      ['📦','Sản phẩm đang bán',Number(d.activeProducts || 0),'Sản phẩm khả dụng'],
+      ['🧾','Đơn hàng 30 ngày',Number(d.ordersLast30Days || 0),'Đơn phát sinh gần đây'],
+      ['🎧','Ticket cần xử lý',Number(d.openTickets || 0),'Yêu cầu hỗ trợ đang mở'],
+      ['💳','Nạp chờ duyệt',Number(d.pendingPayments || 0),'Cần đối soát sao kê'],
+      ['🎬','Video đang chờ',Number(d.queuedVideoJobs || 0),'Tác vụ trong hàng đợi']
+    ];
+    const queues = [
+      {tab:'payments',icon:'💳',label:'Yêu cầu nạp tiền',hint:'Kiểm tra nội dung và sao kê trước khi duyệt.',value:Number(d.pendingPayments || 0),action:'Mở nạp tiền'},
+      {tab:'tickets',icon:'🎧',label:'Ticket hỗ trợ',hint:'Theo dõi phản hồi và trạng thái xử lý.',value:Number(d.openTickets || 0),action:'Mở ticket'},
+      {tab:'video-jobs',icon:'🎬',label:'Video Jobs',hint:'Kiểm tra các tác vụ đang chờ worker.',value:Number(d.queuedVideoJobs || 0),action:'Mở hàng đợi'}
+    ];
+    return '<div class="overview-layout">' +
+      '<div class="stat-grid">' + metrics.map(item =>
+        '<div class="stat"><small><span class="stat-icon">' + item[0] + '</span>' + item[1] + '</small><b>' + item[2].toLocaleString('vi-VN') + '</b><span class="stat-note">' + item[3] + '</span></div>'
+      ).join('') + '</div>' +
+      '<div class="overview-grid">' +
+        '<section class="card overview-queue"><div class="section-head"><h3>Ưu tiên xử lý</h3><span>Hàng đợi hiện tại</span></div>' +
+          queues.map(item => '<div class="overview-task"><span class="overview-task-icon">' + item.icon + '</span><div class="overview-task-copy"><b>' + item.label + '</b><small>' + item.hint + '</small></div><strong class="overview-task-count">' + item.value.toLocaleString('vi-VN') + '</strong><button class="secondary overview-task-action" type="button" data-admin-tab="' + item.tab + '">' + item.action + '</button></div>').join('') +
+        '</section>' +
+        '<section class="card overview-revenue"><div class="section-head"><h3>Giá trị giao dịch</h3><span>Đơn đã hoàn tất</span></div>' +
+          '<div class="overview-revenue-value">' + money(d.completedOrderValue) + '</div>' +
+          '<p class="muted small">Tổng giá trị đơn hàng được ghi nhận hoàn tất theo dữ liệu tổng quan của máy chủ.</p>' +
+          '<div class="notice">Không nhập BOT1_TOKEN, DATABASE_URL hoặc secret vào biểu mẫu. Secret hệ thống được quản lý trong Render Environment.</div>' +
+        '</section></div></div>';
   }
 
   /* 01. KINH DOANH & KHÁCH HÀNG */
   function adminUsers() {
     const users = state.adminData.users || [];
-    return '<form class="card form" id="admin-user-search"><div class="field"><label>Tìm theo Telegram ID, tên hoặc username</label><input name="search" placeholder="Nhập ID, tên hoặc @username…"></div><button class="secondary" type="submit">🔍 Tìm thành viên</button></form>' +
+    return '<form class="card form member-search-form" id="admin-user-search"><div class="field"><label>Tìm theo Telegram ID, tên hoặc username</label><input name="search" placeholder="Nhập ID, tên hoặc @username…"></div><button class="secondary" type="submit">🔍 Tìm thành viên</button></form>' +
       (users.length ? users.map(user => {
         const blocked = Boolean(user.is_blocked);
-        return '<article class="record">' +
-          '<div class="record-top"><div><b>' + escapeHtml(user.name || user.username || user.user_id) + '</b>' +
-          '<small>ID ' + escapeHtml(user.user_id) + ' · VIP ' + Number(user.vip_level || 0) + ' · ' + (blocked ? '⛔ Đang khóa' : '✅ Đang hoạt động') + '</small></div>' +
-          '<b class="price">' + money(user.balance) + '</b></div>' +
-          '<form class="form" data-user-access-form="' + escapeHtml(user.user_id) + '">' +
-            '<label class="inline-check"><input type="checkbox" name="isBlocked" value="true"' + (blocked ? ' checked' : '') + '> Khóa quyền sử dụng Bot và Website</label>' +
-            '<div class="field"><label>Lý do khóa (bắt buộc khi khóa)</label><input name="reason" maxlength="300" value="' + escapeHtml(user.blocked_reason || '') + '" placeholder="Nhập lý do rõ ràng cho thành viên"></div>' +
-            '<button class="' + (blocked ? 'secondary' : 'tiny-btn') + '" type="submit">' + (blocked ? 'Mở khóa tài khoản' : 'Lưu trạng thái truy cập') + '</button>' +
-            '<small class="muted">Khóa tài khoản không xóa số dư, lịch sử nạp tiền hoặc đơn hàng. Tài khoản Admin trong allowlist không thể bị khóa.</small>' +
-          '</form>' +
-          '<hr style="border:0;border-top:1px solid #edf0f5;margin:12px 0">' +
-          '<form class="form" data-adjust-form="' + escapeHtml(user.user_id) + '">' +
-            '<div class="two-col"><div class="field"><label>Loại điều chỉnh</label><select name="direction"><option value="credit">Cộng tiền</option><option value="debit">Trừ tiền</option></select></div>' +
-            '<div class="field"><label>Số tiền (VNĐ)</label><input name="amount" type="number" min="1" placeholder="Ví dụ: 50000" required></div></div>' +
-            '<div class="field"><label>Lý do</label><input name="description" maxlength="300" placeholder="Ghi chú giao dịch…"></div>' +
-            '<button class="tiny-btn" type="submit">Xác nhận điều chỉnh</button>' +
-          '</form></article>';
+        const userId = String(user.user_id || '');
+        const displayName = user.name || (user.username ? '@' + user.username : '') || userId;
+        const vipLevel = Number(user.vip_level || 0);
+        return '<article class="record user-record">' +
+          '<div class="user-record-header"><div class="user-identity"><b class="record-title">' + escapeHtml(displayName) + '</b>' +
+          '<div class="record-meta"><span class="meta-chip">Telegram ID · ' + escapeHtml(userId) + '</span><span class="meta-chip vip-meta">VIP ' + vipLevel + '</span><span class="status ' + (blocked ? 'blocked' : 'active') + '">' + (blocked ? '⛔ Đang khóa' : '● Đang hoạt động') + '</span></div></div>' +
+          '<div class="user-balance"><small>Số dư hiện tại</small><strong class="price">' + money(user.balance) + '</strong></div></div>' +
+          '<div class="user-action-grid">' +
+            '<section class="user-action-panel"><div class="section-head"><h4>Quyền truy cập</h4><span>Bot & Website</span></div>' +
+              '<form class="form compact-form" data-user-access-form="' + escapeHtml(userId) + '">' +
+                '<label class="inline-check"><input type="checkbox" name="isBlocked" value="true"' + (blocked ? ' checked' : '') + '><span>Khóa quyền sử dụng Bot và Website</span></label>' +
+                '<div class="field"><label>Lý do khóa</label><input name="reason" maxlength="300" value="' + escapeHtml(user.blocked_reason || '') + '" placeholder="Bắt buộc nhập lý do khi khóa"></div>' +
+                '<button class="primary" type="submit">' + (blocked ? 'Mở khóa tài khoản' : 'Lưu trạng thái truy cập') + '</button>' +
+                '<small class="muted help-text">Khóa tài khoản không xóa số dư, lịch sử nạp tiền hoặc đơn hàng. Admin trong allowlist không thể bị khóa.</small>' +
+              '</form></section>' +
+            '<section class="user-action-panel"><div class="section-head"><h4>Điều chỉnh số dư</h4><span>Ghi nhận giao dịch</span></div>' +
+              '<form class="form compact-form" data-adjust-form="' + escapeHtml(userId) + '">' +
+                '<div class="two-col"><div class="field"><label>Loại điều chỉnh</label><select name="direction"><option value="credit">Cộng tiền</option><option value="debit">Trừ tiền</option></select></div>' +
+                '<div class="field"><label>Số tiền (VNĐ)</label><input name="amount" type="number" min="1" step="1" placeholder="Ví dụ: 50000" required></div></div>' +
+                '<div class="field"><label>Lý do giao dịch</label><input name="description" maxlength="300" placeholder="Ghi chú giao dịch…"></div>' +
+                '<button class="secondary" type="submit">Xác nhận điều chỉnh</button>' +
+              '</form></section></div></article>';
       }).join('') : empty('Không có thành viên phù hợp','Tài khoản đã đăng ký sẽ xuất hiện tại đây.'));
   }
 
@@ -900,34 +987,6 @@
       ).join('') : empty('Chưa có video job','Video job từ người dùng sẽ được lưu tại đây.'));
   }
 
-  function adminAiMedia() {
-    const d = state.adminData.aiMedia || {}, stats = d.stats || {};
-    return '<div class="app-banner"><div><b>✨ HENDY AI STUDIO</b><small>Điều khiển tập trung công cụ tạo nhạc AI và chỉnh sửa ảnh AI.</small></div><span class="banner-icon">🤖</span></div>' +
-      '<div class="stat-grid"><div class="stat"><small>AI job chờ</small><b>' + Number(stats.queued || 0) + '</b></div><div class="stat"><small>Đang xử lý</small><b>' + Number(stats.processing || 0) + '</b></div><div class="stat"><small>Hoàn tất</small><b>' + Number(stats.completed || 0) + '</b></div><div class="stat"><small>Lỗi</small><b>' + Number(stats.failed || 0) + '</b></div></div>' +
-      '<form class="card form" id="admin-ai-media-form"><b>⚙️ Quyền sử dụng AI cho thành viên</b>' +
-      '<div class="field"><label>AI Studio tổng</label><select name="enabled"><option value="false"' + (!d.adminEnabled ? ' selected' : '') + '>Tắt toàn bộ AI</option><option value="true"' + (d.adminEnabled ? ' selected' : '') + '>Cho phép AI Studio</option></select></div>' +
-      '<div class="two-col"><div class="field"><label>🎵 Tạo âm nhạc AI</label><select name="musicEnabled"><option value="false"' + (!d.musicFlag ? ' selected' : '') + '>Tắt</option><option value="true"' + (d.musicFlag ? ' selected' : '') + '>Bật</option></select></div>' +
-      '<div class="field"><label>🖼️ Chỉnh sửa ảnh AI</label><select name="imageEnabled"><option value="false"' + (!d.imageFlag ? ' selected' : '') + '>Tắt</option><option value="true"' + (d.imageFlag ? ' selected' : '') + '>Bật</option></select></div></div>' +
-      '<button class="primary" type="submit">Lưu cấu hình AI Studio</button></form>';
-  }
-
-  function adminAiCover() {
-    const d = state.adminData.aiCover || {}, stats = d.stats || {}, voices = d.voices || [];
-    return '<div class="app-banner"><div><b>🎤 HENDY AI COVER · RVC</b><small>Quản lý preset giọng có hồ sơ cấp phép và hàng đợi RVC worker.</small></div><span class="banner-icon">🎤</span></div>' +
-      '<div class="stat-grid"><div class="stat"><small>Preset giọng</small><b>' + Number(stats.voices || 0) + '</b></div><div class="stat"><small>Sẵn sàng</small><b>' + Number(stats.availableVoices || 0) + '</b></div><div class="stat"><small>Job chờ / chạy</small><b>' + Number(stats.queued || 0) + ' / ' + Number(stats.processing || 0) + '</b></div><div class="stat"><small>Hoàn tất / lỗi</small><b>' + Number(stats.completed || 0) + ' / ' + Number(stats.failed || 0) + '</b></div></div>' +
-      (voices.length ? voices.map(v => '<article class="record"><div class="record-top"><div><b>' + escapeHtml(v.name) + ' · ' + escapeHtml(v.id) + '</b><small>' + escapeHtml(v.rights_holder) + '</small></div><span class="status ' + (v.enabled ? 'completed' : 'pending') + '">' + (v.enabled ? 'Đang bật' : 'Đang tắt') + '</span></div></article>').join('') : empty('Chưa có preset giọng','Thêm preset RVC đã xác minh quyền sở hữu để bắt đầu.'));
-  }
-
-  function adminMultiAgent() {
-    const d = state.adminData.multiAgent || {}, stats = d.stats || {}, agents = d.agents || [], tasks = d.tasks || [];
-    return '<div class="app-banner"><div><b>🧠 HENDY MULTI-AGENT CONTROL CENTER</b><small>Hub Điều phối · Agent chuyên môn · Duyệt bản nháp của Admin.</small></div><span class="banner-icon">🧠</span></div>' +
-      '<div class="stat-grid"><div class="stat"><small>Tổng công việc</small><b>' + Number(stats.total || 0) + '</b></div><div class="stat"><small>Hàng chờ</small><b>' + Number(stats.queued || 0) + '</b></div><div class="stat"><small>Đang chạy</small><b>' + Number(stats.running || 0) + '</b></div><div class="stat"><small>Chờ duyệt</small><b>' + Number(stats.awaiting_approval || 0) + '</b></div></div>' +
-      (tasks.length ? tasks.map(t => '<article class="record"><div class="record-top"><div><b>' + escapeHtml(t.title) + '</b><small>' + escapeHtml(t.task_type) + '</small></div><span class="status pending">' + escapeHtml(t.status) + '</span></div>' +
-        (t.result_text ? '<pre class="multi-agent-output">' + escapeHtml(t.result_text) + '</pre>' : '') + '</article>').join('') : empty('Chưa có công việc Multi-Agent','Tạo yêu cầu điều phối để các Agent phối hợp xử lý.')) +
-      '<div class="section-head"><h3>Agent Registry</h3><span>' + agents.length + ' Agent</span></div>' +
-      agents.map(a => '<article class="record"><div class="record-top"><div><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(a.role) + '</small></div><span class="status ' + (a.enabled ? 'completed' : 'pending') + '">' + (a.enabled ? 'Đang bật' : 'Đang tắt') + '</span></div></article>').join('');
-  }
-
   /* 06. HỆ THỐNG & CẤU HÌNH */
   function adminRuntime() {
     const data = state.adminData.runtime || {};
@@ -1006,8 +1065,7 @@
       'store-releases':adminStoreReleases, 'service-readiness':adminServiceReadiness,
       'provider-registry':adminProviderRegistry, 'bot-menus':adminBotMenus,
       operations:adminOperations, proxy:adminProxy, modules:adminModules,
-      'code-telegram':adminCodeTelegram, 'video-jobs':adminVideoJobs, 'ai-media':adminAiMedia,
-      'ai-cover':adminAiCover, 'multi-agent':adminMultiAgent, runtime:adminRuntime,
+      'code-telegram':adminCodeTelegram, 'video-jobs':adminVideoJobs, runtime:adminRuntime,
       'source-control':adminSourceControl, settings:adminSettings, audit:adminAudit
     };
     const renderFn = views[state.adminTab] || adminOverview;
@@ -1023,7 +1081,7 @@
   }
 
   async function renderPage() {
-    const meta = pageTitles[state.page] || pageTitles.admin;
+    const meta = state.page === 'admin' ? (adminTabTitles[state.adminTab] || pageTitles.admin) : (pageTitles[state.page] || pageTitles.admin);
     $('page-title').textContent = meta[0];
     $('page-subtitle').textContent = meta[1];
     syncSidebarMenuState();
@@ -1034,6 +1092,7 @@
       } else {
         $('app').innerHTML = '<div class="card"><b>HENDY WORKSPACE</b><p class="small muted">Chọn mục quản trị ở thanh menu bên trái để thao tác.</p></div>';
       }
+      animateAdminIcons(document);
       syncSidebarMenuState();
     } catch (error) {
       $('app').innerHTML = '<div class="notice warn">' + escapeHtml(error.message) + '</div>';
@@ -1221,6 +1280,8 @@
     const form = event.target;
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form).entries());
+    const submitButton = form.querySelector('button[type="submit"],button:not([type])');
+    if (submitButton) { submitButton.classList.add('is-loading'); submitButton.disabled = true; }
     try {
       if (form.id === 'admin-user-search') {
         state.adminData.users = (await api('/api/admin/users?search=' + encodeURIComponent(data.search || ''))).users || [];
@@ -1280,10 +1341,6 @@
         await api('/api/admin/proxy', 'PATCH', {enabled:data.enabled === 'true'});
         toast('Đã cập nhật HomeProxy.');
         await renderPage();
-      } else if (form.id === 'admin-ai-media-form') {
-        await api('/api/admin/ai-media', 'PATCH', {enabled:data.enabled === 'true', musicEnabled:data.musicEnabled === 'true', imageEnabled:data.imageEnabled === 'true'});
-        toast('Đã cập nhật AI Studio.');
-        await renderPage();
       } else if (form.id === 'admin-provider-form') {
         const providerId = Number(form.dataset.providerId || 0);
         const payload = {...data, enabled:false, priority:100};
@@ -1306,6 +1363,11 @@
       }
     } catch (error) {
       toast(error.message);
+    } finally {
+      if (submitButton && submitButton.isConnected) {
+        submitButton.classList.remove('is-loading');
+        submitButton.disabled = false;
+      }
     }
   });
 
@@ -1318,6 +1380,7 @@
       $('brand-name').textContent = state.boot.settings?.homepage_title || 'HENDY DIGITAL ECOSYSTEM';
       $('profile-chip').querySelector('.avatar').textContent = (state.boot.user?.name || 'H').slice(0,1).toUpperCase();
       if (state.boot.isAdmin) {
+        installAdminButtonEffects();
         $('admin-sidebar').hidden = false;
         document.body.classList.remove('auth-required');
         state.page = 'admin';

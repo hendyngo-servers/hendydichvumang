@@ -309,9 +309,9 @@ $assert(str_contains($welcomeBlock, "'✌️ Chúc ' . \$greeting . ' vui vẻ, 
 $assert(str_contains($botServiceSource, '🚧 TÍNH NĂNG ĐANG PHÁT TRIỂN / CHƯA MỞ BÁN') && str_contains($botServiceSource, "private function sendUnavailableNotice(string \$chatId): void") && !str_contains($botServiceSource, 'Danh mục và giá được lấy từ kho sản phẩm PostgreSQL:'), 'unreleased actions and empty catalog return one status line only');
 $assert(str_contains($botServiceSource, 'OperationsService::forBot') && str_contains($botServiceSource, '/status'), 'bot kiểm tra trạng thái bảo trì/nâng cấp và cho phép xem /status');
 $handleMessageStart = strpos($botServiceSource, 'private function handleMessage');
-$aiShortcutPosition = strpos($botServiceSource, 'aifeatures', $handleMessageStart === false ? 0 : $handleMessageStart);
+$codeShortcutPosition = strpos($botServiceSource, '$this->showCodeTelegramCodes($chatId', $handleMessageStart === false ? 0 : $handleMessageStart);
 $maintenanceGuardPosition = strpos($botServiceSource, 'OperationsService::forBot', $handleMessageStart === false ? 0 : $handleMessageStart);
-$assert($handleMessageStart !== false && $maintenanceGuardPosition !== false && $aiShortcutPosition !== false && $maintenanceGuardPosition < $aiShortcutPosition, 'maintenance guard runs before AI/Code shortcuts for non-admin Telegram users');
+$assert($handleMessageStart !== false && $maintenanceGuardPosition !== false && $codeShortcutPosition !== false && $maintenanceGuardPosition < $codeShortcutPosition, 'maintenance guard runs before Code Telegram commands for non-admin Telegram users');
 $operationsSource = file_get_contents(dirname(__DIR__) . '/app/OperationsService.php');
 $assert(str_contains($operationsSource, 'maintenance') && str_contains($operationsSource, 'upgrade') && str_contains($operationsSource, 'Asia/Ho_Chi_Minh'), 'dịch vụ vận hành hỗ trợ bảo trì, nâng cấp và giờ Việt Nam');
 $assert(str_contains($operationsSource, '$effectiveMode = $active ? $mode : \'off\'') && str_contains($operationsSource, '$effectiveUntil = $active'), 'chế độ đã hết hạn trở lại trạng thái hoạt động và xóa lịch cũ trên giao diện');

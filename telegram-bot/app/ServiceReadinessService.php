@@ -93,43 +93,6 @@ final class ServiceReadinessService
             }
         }
 
-        $settingsTableReady = self::tableExists('app_settings');
-        $ai = [
-            'queueConfigured' => Env::bool('AI_MEDIA_QUEUE_ENABLED', false),
-            'adminEnabled' => false, 'musicKeyConfigured' => false,
-            'imageKeyConfigured' => false, 'musicEnabled' => false,
-            'imageEnabled' => false, 'musicFlag' => false, 'imageFlag' => false,
-        ];
-        if ($settingsTableReady) {
-            try { $ai = AiMediaService::readiness(); } catch (\Throwable) {}
-        }
-        $musicMissing = [];
-        if (!$ai['queueConfigured']) $musicMissing[] = 'AI_MEDIA_QUEUE_ENABLED';
-        if (!$ai['musicKeyConfigured']) $musicMissing[] = 'ELEVENLABS_API_KEY';
-        if (!$ai['adminEnabled'] || !$ai['musicFlag']) $musicMissing[] = 'Admin AI Studio / Music toggle';
-        $imageMissing = [];
-        if (!$ai['queueConfigured']) $imageMissing[] = 'AI_MEDIA_QUEUE_ENABLED';
-        if (!$ai['imageKeyConfigured']) $imageMissing[] = 'OPENAI_API_KEY';
-        if (!$ai['adminEnabled'] || !$ai['imageFlag']) $imageMissing[] = 'Admin AI Studio / Image toggle';
-
-        $coverTablesReady = $settingsTableReady && self::tableExists('ai_cover_voices');
-        $cover = [
-            'enabled' => false, 'runtimeEnabled' => false, 'workerEnabled' => false,
-            'workerConfigured' => false, 'storageConfigured' => false,
-            'callbackSecretConfigured' => false, 'voiceReady' => false, 'ready' => false,
-        ];
-        if ($coverTablesReady) {
-            try { $cover = AiCoverService::readiness(); } catch (\Throwable) {}
-        }
-        $coverMissing = [];
-        if (!Env::bool('AI_COVER_ENABLED', false)) $coverMissing[] = 'AI_COVER_ENABLED';
-        if (!$cover['workerEnabled']) $coverMissing[] = 'AI_COVER_WORKER_ENABLED';
-        if (!$cover['workerConfigured']) $coverMissing[] = 'AI_COVER_WORKER_URL (HTTPS)';
-        if (!$cover['callbackSecretConfigured']) $coverMissing[] = 'AI_COVER_CALLBACK_SECRET (>= 32 chars)';
-        if (!$cover['storageConfigured']) $coverMissing[] = 'Neon Object Storage / NEON_STORAGE_FUNCTION_KEY';
-        if (!$cover['voiceReady']) $coverMissing[] = 'Preset có giấy phép và đã xác minh trong 30 phút gần nhất';
-        if (!$cover['runtimeEnabled']) $coverMissing[] = 'Admin AI Cover toggle';
-
         $videoUrl = trim((string) Env::get('VIDEO_PROCESSOR_URL', ''));
         $videoUrlReady = self::httpsConfigured($videoUrl);
         $videoSecretReady = strlen(trim((string) Env::get('VIDEO_PROCESSOR_SECRET', ''))) >= 32;
@@ -238,30 +201,6 @@ final class ServiceReadinessService
                 $codeWorkerEnabled,
                 $ocrMissing,
                 'OCR chỉ chạy trên video từ nguồn đã duyệt; mã trích xuất mặc định chờ Admin duyệt.'
-            ),
-            self::service(
-                'ai_music',
-                'AI tạo âm nhạc',
-                (bool) $ai['musicEnabled'],
-                (bool) $ai['musicFlag'],
-                $musicMissing,
-                'Cần AI worker, ELEVENLABS_API_KEY và công tắc Admin; API key chỉ đọc từ Render Environment.'
-            ),
-            self::service(
-                'ai_image',
-                'AI chỉnh sửa ảnh',
-                (bool) $ai['imageEnabled'],
-                (bool) $ai['imageFlag'],
-                $imageMissing,
-                'Cần AI worker, OPENAI_API_KEY và công tắc Admin; API key chỉ đọc từ Render Environment.'
-            ),
-            self::service(
-                'ai_cover',
-                'AI Cover / RVC',
-                (bool) $cover['enabled'],
-                (bool) $cover['runtimeEnabled'],
-                $coverMissing,
-                'Cần worker HTTPS riêng, callback HMAC, Neon Storage và preset có giấy phép hợp lệ.'
             ),
             self::service(
                 'vietsub',

@@ -457,14 +457,14 @@ final class BotService
 
         foreach (BotMenuDefinition::ITEMS as $item) {
             $action = $item['action'];
-            $configuredLabel = $action === 'codes' ? $item['label'] : (string) ($labels[$action] ?? $item['label']);
+            $configuredLabel = self::plainMenuText($action === 'codes' ? $item['label'] : (string) ($labels[$action] ?? $item['label']));
             if ($action === 'customer' && (str_contains($configuredLabel, 'TRUNG TÂM KHÁCH HÀNG') || str_contains($configuredLabel, 'TRUNG TÂM QUẢN LÝ TÀI KHOẢN'))) {
                 $configuredLabel = 'TRUNG TÂM KHÁCH HÀNG HENDY';
             }
             $items[] = [
                 ...$item,
                 'label' => self::truncate($configuredLabel, 60),
-                'description' => self::truncate((string) ($descriptions[$action] ?? $item['description']), 160),
+                'description' => self::plainMenuText(self::truncate((string) ($descriptions[$action] ?? $item['description']), 160)),
                 'style' => in_array($styles[$action] ?? '', ['primary', 'success', 'danger'], true) ? $styles[$action] : ($item['style'] ?? 'primary'),
             ];
         }
@@ -472,8 +472,8 @@ final class BotService
         if (TelegramAuth::isAdmin($userId)) {
             $items[] = [
                 'action' => 'admin',
-                'label' => self::truncate((string) ($labels['admin'] ?? 'BẢNG ĐIỀU KHIỂN ADMIN'), 60),
-                'description' => self::truncate((string) ($descriptions['admin'] ?? 'Mở bảng quản trị dành riêng cho Admin.'), 160),
+                'label' => self::plainMenuText(self::truncate((string) ($labels['admin'] ?? 'BẢNG ĐIỀU KHIỂN ADMIN'), 60)),
+                'description' => self::plainMenuText(self::truncate((string) ($descriptions['admin'] ?? 'Mở bảng quản trị dành riêng cho Admin.'), 160)),
                 'style' => in_array($styles['admin'] ?? '', ['primary', 'success', 'danger'], true) ? $styles['admin'] : 'danger',
             ];
         }
@@ -512,7 +512,7 @@ final class BotService
         foreach ($this->menuRows($items, $columns) as $group) {
             $row = [];
             foreach ($group as $item) {
-                $button = ['text' => $item['label'], 'style' => $item['style']];
+                $button = ['text' => self::plainMenuText((string) $item['label']), 'style' => $item['style']];
                 if ($item['action'] === 'miniapp') {
                     $url = $this->miniAppUrl();
                     if ($url !== '') $button['web_app'] = ['url' => $url];
@@ -568,6 +568,7 @@ final class BotService
         while ($buttons !== []) {
             $current = array_splice($buttons, 0, $widths[$widthIndex]);
             foreach ($current as &$button) {
+                if (isset($button['text'])) $button['text'] = self::plainMenuText((string) $button['text']);
                 $style = (string) ($button['style'] ?? '');
                 if (!in_array($style, ['primary', 'success', 'danger'], true)) {
                     $intent = mb_strtolower(
@@ -3113,6 +3114,14 @@ final class BotService
     private function toBool(mixed $value): bool
     {
         return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    private static function plainMenuText(string $value): string
+    {
+        $plain = preg_replace('/[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\x{FE0E}\\x{FE0F}\\x{200D}]/u', '', $value);
+        $plain = is_string($plain) ? $plain : $value;
+        $collapsed = preg_replace('/\\s+/u', ' ', $plain);
+        return trim(is_string($collapsed) ? $collapsed : $plain);
     }
 
     private static function jsonArray(mixed $value): array

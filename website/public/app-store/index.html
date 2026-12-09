@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f4f7fb">
-  <meta name="description" content="HENDY App Store — tải ứng dụng và công cụ số chính hãng theo Windows, Android, iOS và các nền tảng khác.">
+  <meta name="description" content="HENDY App Store — tải ứng dụng và công cụ số chính hãng theo Windows, Android, macOS và các nền tảng khác.">
   <link rel="canonical" href="https://hendydichvumang-szad.onrender.com/app-store/">
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/app-store/style.css">
+  <link rel="stylesheet" href="/app-store/style.css?v=2026.12.09.4">
   <title>HENDY App Store · Ứng dụng & công cụ số</title>
 </head>
 <body>
@@ -35,7 +35,7 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="eyebrow-dot"></span> HỆ SINH THÁI ỨNG DỤNG HENDY</div>
         <h1>Công cụ phù hợp.<br><em>Đúng thiết bị.</em></h1>
-        <p class="hero-lead">Khám phá ứng dụng và tools dành cho công việc mỗi ngày. Chọn đúng gói cho Windows, Android hoặc iPhone — xem thông tin phát hành, kiểm tra tệp và hướng dẫn cài đặt trước khi sử dụng.</p>
+        <p class="hero-lead">Khám phá ứng dụng và tools dành cho công việc mỗi ngày. Chọn đúng gói cho Windows, Android, macOS hoặc Linux — xem thông tin phát hành, kiểm tra tệp và hướng dẫn cài đặt trước khi sử dụng.</p>
         <div class="hero-search">
           <span class="search-symbol" aria-hidden="true">⌕</span>
           <input id="search-input" type="search" placeholder="Tìm ứng dụng, công cụ, phiên bản..." autocomplete="off" aria-label="Tìm kiếm ứng dụng">
@@ -55,11 +55,11 @@
           <div class="device-symbol">H</div>
           <b>TOOLS & APPS</b>
           <small>One place. Multiple platforms.</small>
-          <div class="device-platforms"><i>W</i><i>◈</i><i>●</i></div>
+          <div class="device-platforms"><i>W</i><i>◈</i><i>⌘</i></div>
         </div>
         <div class="floating-chip chip-windows"><span>⊞</span> Windows</div>
         <div class="floating-chip chip-android"><span>◈</span> Android APK</div>
-        <div class="floating-chip chip-ios"><span>●</span> iOS</div>
+        <div class="floating-chip chip-macos"><span>⌘</span> macOS</div>
       </div>
     </section>
 
@@ -78,8 +78,8 @@
         <button class="platform-tile" type="button" data-platform="android">
           <span class="platform-icon icon-android">◈</span><span><b>Android</b><small>APK · ARM</small></span><span class="tile-arrow">→</span>
         </button>
-        <button class="platform-tile" type="button" data-platform="ios">
-          <span class="platform-icon icon-ios">●</span><span><b>iPhone / iPad</b><small>App Store · TestFlight · IPA</small></span><span class="tile-arrow">→</span>
+        <button class="platform-tile" type="button" data-platform="macos">
+          <span class="platform-icon icon-macos">⌘</span><span><b>macOS</b><small>DMG · PKG · Universal</small></span><span class="tile-arrow">→</span>
         </button>
       </div>
     </section>
@@ -140,7 +140,7 @@
       <div class="guide-list">
         <article class="guide-item"><span class="guide-icon guide-win">⊞</span><div><b>Windows</b><p>Tải EXE/MSI/MSIX, mở bộ cài và xem kỹ thông tin nhà phát hành. MSIX cần chữ ký được Windows tin cậy.</p></div></article>
         <article class="guide-item"><span class="guide-icon guide-android">◈</span><div><b>Android</b><p>Tải APK, mở tệp trong Downloads và chỉ cho phép cài từ nguồn đó khi bạn tin tưởng nhà phát hành. Giữ Play Protect bật.</p></div></article>
-        <article class="guide-item"><span class="guide-icon guide-ios">●</span><div><b>iOS / iPadOS</b><p>Ưu tiên App Store hoặc TestFlight. IPA không phải tệp có thể chạm để cài trên mọi iPhone; cần đúng chữ ký và hồ sơ phân phối.</p></div></article>
+        <article class="guide-item"><span class="guide-icon guide-macos">⌘</span><div><b>macOS</b><p>Tải DMG hoặc PKG. Kiểm tra nhà phát hành và chữ ký ứng dụng trước khi mở; không bỏ qua cảnh báo Gatekeeper với nguồn không rõ.</p></div></article>
       </div>
     </section>
 
@@ -169,6 +169,6 @@
   <script src="/app-store/config.js" defer></script>
   <script src="/app-store/security.js" defer></script>
   <script src="/app-store/api-client.js" defer></script>
-  <script src="/app-store/app.js" defer></script>
+  <script src="/app-store/app.js?v=2026.12.09.4" defer></script>
 </body>
 </html>

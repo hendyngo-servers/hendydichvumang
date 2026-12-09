@@ -1091,7 +1091,7 @@
     return '<form id="admin-settings-form" class="card form"><b>⚙️ Cấu hình hiển thị và nghiệp vụ</b>' +
       field('homepage_title','Tên thương hiệu') +
       '<div class="field"><label>Thông báo trang chủ</label><textarea name="announcement">' + escapeHtml(s.announcement || '') + '</textarea></div>' +
-      '<div class="two-col">' + field('website_url','Website chính thức (HTTPS)','url') + field('primary_bot_url','Liên kết Telegram Bot (HTTPS)','url') + '</div>' +
+      '<div class="two-col">' + field('website_url','Website chính thức (HTTPS)','url') + field('primary_bot_url','Liên kết Telegram Bot công khai (HTTPS)','url') + '</div>' +
       '<div class="two-col">' + field('VIETQR_BANK_ID','Mã ngân hàng VietQR') + field('VIETQR_ACCOUNT_NO','Số tài khoản nhận tiền') + '</div>' +
       field('VIETQR_ACCOUNT_NAME','Tên chủ tài khoản') +
       '<div class="two-col">' + field('GROUP_URL','Liên kết nhóm HTTPS','url') + field('CHANNEL_URL','Liên kết kênh HTTPS','url') + '</div>' +

@@ -323,7 +323,7 @@ $customerUiScript = file_get_contents(dirname(__DIR__, 2) . '/website/public/min
 $customerUiCss = file_get_contents(dirname(__DIR__, 2) . '/website/public/miniapp/style.css');
 $assert(str_contains($customerUiScript, 'cc-dashboard') && str_contains($customerUiScript, 'cc-order-modal'), 'Mini App renders the authenticated customer dashboard and order details');
 $assert(str_contains($customerUiScript, 'state.boot.operations') && str_contains($customerUiScript, 'HENDY ĐANG BẢO TRÌ') && str_contains($customerUiScript, 'operations.message'), 'Customer Center shows maintenance status and expected end time');
-$assert(str_contains($customerUiSource, 'name="hendy-build" content="2026.11.26.1"') && str_contains($customerUiScript, 'const MINI_APP_ROUTE'), 'Mini App keeps hidden release metadata and route detection');
+$assert(str_contains($customerUiSource, 'name="hendy-build" content="2026.12.10.1"') && str_contains($customerUiScript, 'const MINI_APP_ROUTE'), 'Mini App keeps hidden release metadata and route detection');
 $assert(!str_contains($customerUiSource, 'build-label') && !str_contains($customerUiSource, 'BUILD 2026.11.07.3'), 'không hiển thị nhãn build trên giao diện thành viên');
 $assert(str_contains($customerUiScript, "if(MINI_APP_ROUTE)") && str_contains($customerUiScript, "MINI_APP_ROUTE?'':'<div class=\"cc-page-heading\""), 'Mini App mode hides Customer Center heading and browser login shell');
 $assert(str_contains($customerUiScript, "const accountAndStats=MINI_APP_ROUTE?'':'<section class=\"cc-summary\"") && str_contains($customerUiScript, "linkedAccountsRequest=MINI_APP_ROUTE?Promise.resolve"), 'Mini App hides linked-game account management and avoids that API request');

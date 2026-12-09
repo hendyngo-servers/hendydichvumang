@@ -23,13 +23,10 @@ final class NeonStorage
     {
         if(!is_file($localPath)||!is_readable($localPath)) throw new RuntimeException('Không đọc được tệp cần tải lên.');
         if(!self::validObjectKey($objectKey)) throw new RuntimeException('Đường dẫn tệp lưu trữ không hợp lệ.');
-        $isAiCover = str_starts_with($objectKey, 'ai-cover/');
         $isStoreRelease = str_starts_with($objectKey, 'store-releases/');
-        $allowedTypes = $isAiCover
-            ? ['application/octet-stream','audio/mpeg','audio/wav','audio/x-wav','audio/flac','audio/mp4','audio/aac','audio/ogg','audio/opus']
-            : ($isStoreRelease
-                ? ['application/octet-stream','application/zip','application/vnd.android.package-archive','application/vnd.microsoft.portable-executable','application/x-msdownload','application/x-dosexec','application/x-executable','application/x-elf','application/x-msi','application/x-ole-storage','application/x-apple-diskimage','application/x-apple-installer-package','application/x-iso9660-image','application/x-debian-package','application/vnd.debian.binary-package','application/x-rpm','application/gzip','application/x-gzip']
-                : ['application/json','text/plain','text/css','text/html','image/svg+xml','image/png','image/jpeg','image/webp']);
+        $allowedTypes = $isStoreRelease
+            ? ['application/octet-stream','application/zip','application/vnd.android.package-archive','application/vnd.microsoft.portable-executable','application/x-msdownload','application/x-dosexec','application/x-executable','application/x-elf','application/x-msi','application/x-ole-storage','application/x-apple-diskimage','application/x-apple-installer-package','application/x-iso9660-image','application/x-debian-package','application/vnd.debian.binary-package','application/x-rpm','application/gzip','application/x-gzip']
+            : ['application/json','text/plain','text/css','text/html','image/svg+xml','image/png','image/jpeg','image/webp'];
         if(!in_array($contentType,$allowedTypes,true))
             throw new RuntimeException('Loại tệp không được hỗ trợ cho Neon Storage.');
         $signed=self::requestPresignedUrl('upload',$objectKey,$contentType);
@@ -59,36 +56,6 @@ final class NeonStorage
      *
      * @return array{url:string,method:string,headers:array}
      */
-    public static function presignedUploadRequest(string $objectKey, string $contentType = 'audio/mpeg', int $expiresIn = 300): array
-    {
-        if (!self::validObjectKey($objectKey) || !str_starts_with($objectKey, 'ai-cover/results/')) {
-            throw new RuntimeException('Đường dẫn kết quả AI Cover không hợp lệ.');
-        }
-        if ($contentType !== 'audio/mpeg') {
-            throw new RuntimeException('AI Cover chỉ chấp nhận kết quả MP3.');
-        }
-        $signed = self::requestPresignedUrl('upload', $objectKey, $contentType, $expiresIn);
-        $parts = parse_url($signed['url']);
-        $method = strtoupper((string) ($signed['method'] ?? ''));
-        if (!is_array($parts)
-            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
-            || !str_contains(strtolower((string) ($parts['host'] ?? '')), '.storage.')
-            || !str_ends_with(strtolower((string) ($parts['host'] ?? '')), '.neon.tech')
-            || !in_array($method, ['PUT', 'POST'], true)
-            || !is_array($signed['headers'] ?? null)) {
-            throw new RuntimeException('Neon Storage không cấp được quyền tải MP3 lên an toàn.');
-        }
-        $headers = [];
-        foreach ($signed['headers'] as $name => $value) {
-            if (!is_string($name) || !is_scalar($value)
-                || preg_match('/[\\r\\n]/', $name . (string) $value)) {
-                throw new RuntimeException('Header tải lên Neon Storage không hợp lệ.');
-            }
-            $headers[$name] = (string) $value;
-        }
-        return ['url' => (string) $signed['url'], 'method' => $method, 'headers' => $headers];
-    }
-
     public static function presignedDownloadUrl(string $objectKey,int $expiresIn=300): string
     {
         if(!self::validObjectKey($objectKey)) throw new RuntimeException('Đường dẫn tệp lưu trữ không hợp lệ.');
@@ -105,10 +72,6 @@ final class NeonStorage
         if (strlen($key) > 1024) return false;
         if (preg_match('#\Amodules/[a-z][a-z0-9-]{1,62}/[A-Za-z0-9_-]{16,64}\.(?:json|md|txt|css|html|svg|png|jpg|jpeg|webp)\z#',$key) === 1) return true;
         if (preg_match('#\\Astore-releases/[1-9][0-9]{0,17}/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:apk|exe|msi|msix|zip|dmg|pkg|ipa|appimage|deb|rpm|tar\\.gz)\\z#i', $key) === 1) return true;
-        $uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
-        if (preg_match('#\Aai-cover/sources/'.$uuid.'/source\.(?:mp3|wav|flac|m4a|aac|ogg|opus)\z#i',$key) === 1) return true;
-        if (preg_match('#\Aai-cover/results/'.$uuid.'/cover\.mp3\z#i',$key) === 1) return true;
-        if (preg_match('#\Aai-cover/models/[a-z0-9][a-z0-9_-]{1,47}/voice(?:-[a-f0-9]{16})?\.(?:pth|index)\z#',$key) === 1) return true;
         return false;
     }
     /**
@@ -117,42 +80,6 @@ final class NeonStorage
      *
      * @return array{path:string,size:int}
      */
-    public static function downloadToTemp(string $objectKey, int $maxBytes = 50_000_000): array
-    {
-        if (!self::validObjectKey($objectKey)) throw new RuntimeException('Đường dẫn tệp lưu trữ không hợp lệ.');
-        $maxBytes = max(1024, min(500_000_000, $maxBytes));
-        $url = self::presignedDownloadUrl($objectKey, 300);
-        $temporary = tempnam(sys_get_temp_dir(), 'hendy-ai-cover-');
-        if ($temporary === false) throw new RuntimeException('Không tạo được tệp tạm cho AI Cover.');
-        $stream = fopen($temporary, 'wb');
-        if ($stream === false) { @unlink($temporary); throw new RuntimeException('Không mở được tệp tạm AI Cover.'); }
-        $curl = curl_init($url);
-        if ($curl === false) { fclose($stream); @unlink($temporary); throw new RuntimeException('Không khởi tạo được tải xuống Neon Storage.'); }
-        try {
-            curl_setopt_array($curl, [
-                CURLOPT_FILE => $stream, CURLOPT_FOLLOWLOCATION => false,
-                CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 90,
-                CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-                CURLOPT_MAXFILESIZE => $maxBytes, CURLOPT_USERAGENT => 'Hendy-AI-Cover/1.0',
-            ]);
-            $ok = curl_exec($curl);
-            $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-            $error = curl_error($curl);
-            fflush($stream);
-            $size = (int) (filesize($temporary) ?: 0);
-            if ($ok === false || $status < 200 || $status >= 300 || $size < 16 || $size > $maxBytes) {
-                throw new RuntimeException('Không tải được tệp AI Cover từ Neon Storage (HTTP ' . $status . ')' . ($error !== '' ? ': ' . $error : '.'));
-            }
-            return ['path' => $temporary, 'size' => $size];
-        } catch (\Throwable $error) {
-            if (is_file($temporary)) @unlink($temporary);
-            throw $error;
-        } finally {
-            curl_close($curl);
-            fclose($stream);
-        }
-    }
-
     public static function deleteObject(string $objectKey): void
     {
         if (!self::validObjectKey($objectKey)) throw new RuntimeException('Đường dẫn tệp lưu trữ không hợp lệ.');
@@ -180,7 +107,7 @@ final class NeonStorage
         $baseUrl=rtrim((string)Env::get('NEON_STORAGE_FUNCTION_URL'),'/');
         $apiKey=(string)Env::get('NEON_STORAGE_FUNCTION_KEY');
         $payload=json_encode(['action'=>$action,'key'=>$objectKey,'contentType'=>$contentType,'expiresIn'=>max(1,min(900,$expiresIn))],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-        $presignPath = str_starts_with($objectKey, 'ai-cover/') ? '/ai-cover/presign' : (str_starts_with($objectKey, 'store-releases/') ? '/store-release/presign' : '/presign');
+        $presignPath = str_starts_with($objectKey, 'store-releases/') ? '/store-release/presign' : '/presign';
         $curl=curl_init($baseUrl.$presignPath);
         if($curl===false) throw new RuntimeException('Không khởi tạo được yêu cầu tới Neon Function.');
         try{

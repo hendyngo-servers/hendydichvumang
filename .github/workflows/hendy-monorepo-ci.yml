@@ -23,7 +23,8 @@ jobs:
       - name: Validate published assets
         run: |
           test -s website/public/index.html
-          ! test -e website/public/dich-vu/index.html
+          grep -q "location.replace('/')" website/public/dich-vu/index.html
+          ! grep -q 'bundles1.zip' website/public/dich-vu/index.html
           ! grep -q '/dich-vu/' website/public/index.html
           test -s website/public/healthz.html
           test -s website/public/robots.txt

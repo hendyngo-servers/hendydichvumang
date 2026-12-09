@@ -23,12 +23,8 @@ jobs:
       - name: Validate published assets
         run: |
           test -s website/public/index.html
-          test -s website/public/dich-vu/index.html
-          test -s website/public/dich-vu/services.css
-          grep -q 'Dịch vụ mạng' website/public/index.html
-          grep -q 'HENDY DIGITAL' website/public/dich-vu/index.html
-          ! grep -R -q 'icof5p1f.cloudfly.vn' website/public/dich-vu
-          ! grep -R -q '123 Đường Công Nghệ' website/public/dich-vu
+          ! test -e website/public/dich-vu/index.html
+          ! grep -q '/dich-vu/' website/public/index.html
           test -s website/public/healthz.html
           test -s website/public/robots.txt
           test -s website/public/sitemap.xml
@@ -39,6 +35,9 @@ jobs:
           test -s website/public/app-store/security.js
           test -s website/public/app-store/api-client.js
           grep -q 'HENDY APP STORE' website/public/app-store/index.html
+          grep -q 'hendy-master-release-content' website/public/app-store/index.html
+          grep -q 'HENDY-MASTER-Rebuild-Source/releases/latest' website/public/app-store/app.js
+          ! grep -R -q '/dich-vu/' website/public
           grep -q '/api/v1/store/releases' website/public/app-store/api-client.js
           grep -q 'credentials: .omit.' website/public/app-store/api-client.js
           grep -q 'safeHttps' website/public/app-store/security.js

@@ -438,6 +438,110 @@
     } finally { if (refresh) refresh.disabled = false; }
   }
 
+  async function loadHendyMasterRelease() {
+    const root = byId('hendy-master-release-content');
+    if (!root) return;
+    const showState = (title, message, mode = 'pending') => {
+      const panel = document.createElement('div');
+      panel.className = 'master-release-state ' + mode;
+      const heading = document.createElement('b');
+      heading.textContent = title;
+      const copy = document.createElement('span');
+      copy.textContent = message;
+      panel.append(heading, copy);
+      root.replaceChildren(panel);
+    };
+    const safeGithubUrl = value => {
+      try {
+        const url = new URL(String(value || ''));
+        return url.protocol === 'https:' && url.hostname === 'github.com' ? url.href : '';
+      } catch { return ''; }
+    };
+    showState('Đang kiểm tra bản phát hành', 'Đang truy vấn GitHub Releases của HENDY MASTER.');
+    try {
+      const response = await fetch('https://api.github.com/repos/hendyngo-servers/HENDY-MASTER-Rebuild-Source/releases/latest', {
+        headers:{Accept:'application/vnd.github+json'},
+        credentials:'omit',
+        cache:'no-store'
+      });
+      if (response.status === 404) {
+        showState('Chưa có bản Windows được phát hành', 'Kho nguồn đã được nối với App Store nhưng chưa có GitHub Release chính thức. Workflow Windows cần Relay preflight và chứng thư ký số hợp lệ trước khi công khai tệp.');
+        return;
+      }
+      if (!response.ok) throw new Error('GitHub Releases trả về HTTP ' + response.status + '.');
+      const release = await response.json();
+      const body = String(release.body || '');
+      if (!body.includes('Windows Authenticode verification: Valid')) {
+        showState('Bản phát hành chưa xác minh chữ ký', 'Release mới nhất không có dấu xác nhận Authenticode từ workflow phát hành. App Store không cung cấp nút tải cho bản này.', 'warning');
+        return;
+      }
+      const assets = Array.isArray(release.assets) ? release.assets : [];
+      const checksumAssets = new Map(assets
+        .filter(asset => typeof asset.name === 'string' && asset.name.endsWith('.exe.sha256') && safeGithubUrl(asset.browser_download_url))
+        .map(asset => [asset.name,asset]));
+      const executables = assets.filter(asset =>
+        typeof asset.name === 'string' && /\.exe$/i.test(asset.name) &&
+        safeGithubUrl(asset.browser_download_url) && checksumAssets.has(asset.name + '.sha256')
+      );
+      const exeCount = assets.filter(asset => typeof asset.name === 'string' && /\.exe$/i.test(asset.name)).length;
+      if (!executables.length || executables.length !== exeCount) {
+        showState('Bản phát hành chưa hoàn tất', 'Cần có EXE và file SHA-256 tương ứng cho từng bộ cài trước khi App Store cung cấp bản tải.', 'warning');
+        return;
+      }
+      const heading = document.createElement('div');
+      heading.className = 'master-release-meta';
+      const version = document.createElement('b');
+      version.textContent = String(release.tag_name || 'Windows Release');
+      const published = document.createElement('span');
+      const publishedDate = new Date(release.published_at || release.created_at || '');
+      published.textContent = Number.isNaN(publishedDate.getTime()) ? 'GitHub Release' : 'Phát hành ' + publishedDate.toLocaleDateString('vi-VN');
+      const verified = document.createElement('span');
+      verified.className = 'master-verified';
+      verified.textContent = '✓ Authenticode: Valid';
+      heading.append(version,published,verified);
+      const list = document.createElement('div');
+      list.className = 'master-asset-list';
+      executables.forEach(asset => {
+        const row = document.createElement('article');
+        row.className = 'master-asset';
+        const info = document.createElement('div');
+        const name = document.createElement('b');
+        name.textContent = asset.name;
+        const size = document.createElement('small');
+        const bytes = Number(asset.size || 0);
+        size.textContent = bytes > 0 ? (bytes / 1024 / 1024).toFixed(1) + ' MB · Windows x64' : 'Windows x64';
+        info.append(name,size);
+        const actions = document.createElement('div');
+        actions.className = 'master-asset-actions';
+        const download = document.createElement('a');
+        download.className = 'master-download';
+        download.href = safeGithubUrl(asset.browser_download_url);
+        download.textContent = 'Tải EXE ↓';
+        download.target = '_blank';
+        download.rel = 'noopener noreferrer';
+        const checksumAsset = checksumAssets.get(asset.name + '.sha256');
+        const checksum = document.createElement('a');
+        checksum.className = 'master-checksum';
+        checksum.href = safeGithubUrl(checksumAsset.browser_download_url);
+        checksum.textContent = 'SHA-256';
+        checksum.target = '_blank';
+        checksum.rel = 'noopener noreferrer';
+        actions.append(download,checksum);
+        row.append(info,actions);
+        list.append(row);
+      });
+      const releaseLink = document.createElement('a');
+      releaseLink.className = 'master-release-link';
+      releaseLink.href = safeGithubUrl(release.html_url) || 'https://github.com/hendyngo-servers/HENDY-MASTER-Rebuild-Source/releases';
+      releaseLink.target = '_blank';
+      releaseLink.rel = 'noopener noreferrer';
+      releaseLink.textContent = 'Xem ghi chú và toàn bộ tài sản phát hành trên GitHub ↗';
+      root.replaceChildren(heading,list,releaseLink);
+    } catch (error) {
+      showState('Không kiểm tra được GitHub Release', error.message || 'Thử lại sau hoặc mở trang phát hành GitHub để xem trạng thái.', 'warning');
+    }
+  }
+
   const detected = detectDevice();
   const deviceHint = byId('device-hint');
   if (deviceHint) deviceHint.textContent = 'Thiết bị hiện tại: ' + (platformNames[detected] || 'Trình duyệt') + '. Chọn nền tảng khác để xem gói tương thích.';
@@ -461,4 +565,5 @@
     event.currentTarget.setAttribute('aria-expanded',String(open));
   });
   loadReleases();
+  loadHendyMasterRelease();
 })();

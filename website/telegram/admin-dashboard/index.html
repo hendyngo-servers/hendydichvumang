@@ -727,6 +727,7 @@
       : '<div class="card"><div class="record-top"><div><b>🗄️ DATABASE ĐANG KẾT NỐI</b><small>Database: ' + escapeHtml(databaseName) + ' · Role: ' + escapeHtml(dbStatus.runtimeRole || '—') + '</small></div><span class="status ' + (supplierSchemaReady ? 'completed' : 'pending') + '">' + (supplierSchemaReady ? 'Đã sẵn sàng' : 'Thiếu migration') + '</span></div>' +
         '<div class="list-row"><span>Product Supplier Readiness</span><span class="status ' + (supplierSchemaReady ? 'completed' : 'pending') + '">' + (supplierSchemaReady ? 'Đã sẵn sàng' : 'Chưa sẵn sàng') + '</span></div>' +
         '<div class="list-row"><span>Provider & Service Registry</span><span class="status ' + (registrySchema.schemaReady ? 'completed' : 'pending') + '">' + (registrySchema.schemaReady ? 'Đã có bảng' : 'Chưa sẵn sàng') + '</span></div>' +
+        (supplierSchemaReady ? '' : '<div class="notice warn"><b>Chờ đồng bộ database.</b><p>Chỉ chạy migration bằng migration runner riêng đã xác nhận đúng database đích và có bản sao lưu. Biến Environment cần dùng là <code>MIGRATION_DATABASE_URL</code>; không bật tự động DDL trên Bot production.</p></div>') +
         '<button type="button" class="tiny-btn" data-database-readiness-refresh>↻ Tải lại trạng thái database</button></div>';
 
     return productSchemaPanel + '<form class="card form" id="admin-product-form" data-product-id="' + (editing ? escapeHtml(editing.id) : '') + '"><b>' +
@@ -883,15 +884,40 @@
       '<div class="two-col"><div class="field"><label>Adapter</label><select name="adapterKey">' + adapters.map(a => '<option value="' + escapeHtml(a.key) + '"' + (editingProvider.adapterKey === a.key ? ' selected' : '') + '>' + escapeHtml(a.label) + '</option>').join('') + '</select></div>' +
       '<div class="field"><label>Tên biến Environment</label><input name="credentialEnvKey" value="' + escapeHtml(editingProvider.credentialEnvKey || '') + '" placeholder="OTP_PROVIDER_API_KEY"></div></div>' +
       '<div class="field"><label>Endpoint HTTPS</label><input name="endpointUrl" type="url" value="' + escapeHtml(editingProvider.endpointUrl || '') + '"></div>' +
+      '<div class="field"><label>Ghi chú</label><textarea name="notes" maxlength="1000">' + escapeHtml(editingProvider.notes || '') + '</textarea></div>' +
       '<div class="two-col"><button class="primary" type="submit">' + (editingProvider.id ? 'Cập nhật nhà cung cấp' : 'Lưu nhà cung cấp') + '</button>' +
       (editingProvider.id ? '<button type="button" class="secondary" data-provider-edit-cancel>Hủy</button>' : '') + '</div></form>'
       : '<div class="card"><b>Nhà cung cấp đang ở chế độ chỉ đọc</b><p class="muted small">Không thể thêm hoặc cập nhật Provider Registry cho đến khi schema được xác minh sẵn sàng.</p></div>';
-    return '<div class="app-banner"><div><b>🔌 HENDY · PROVIDER & SERVICE REGISTRY</b><small>Quản lý nhà cung cấp, adapter và chế độ bảo trì tập trung.</small></div><span class="banner-icon">🔌</span></div>' + schemaNotice + providerForm +
+    const serviceForms = services.length ? services.map(service =>
+      '<form class="card form registry-service-form" data-registry-service-form="' + escapeHtml(service.key) + '">' +
+        '<div class="record-top"><div><b>' + escapeHtml(service.label) + '</b><small>' + escapeHtml(service.group || service.key) + ' · ' + escapeHtml(service.description || '') + '</small></div>' +
+        '<span class="status ' + (service.ready ? 'completed' : 'pending') + '">' + (service.ready ? 'Sẵn sàng' : 'Cần kiểm tra') + '</span></div>' +
+        '<div class="record-meta"><span class="meta-chip">Service · ' + escapeHtml(service.key) + '</span>' +
+        '<span class="status ' + (service.enabled ? 'active' : 'blocked') + '">' + (service.enabled ? 'Đang bật' : 'Đã tắt') + '</span>' +
+        '<span class="status ' + (service.maintenanceMode ? 'pending' : 'completed') + '">' + (service.maintenanceMode ? 'Đang bảo trì' : 'Không bảo trì') + '</span></div>' +
+        '<div class="two-col"><label class="inline-check"><input type="checkbox" name="enabled" value="true"' + (service.enabled ? ' checked' : '') + (schemaReady ? '' : ' disabled') + '><span>Bật dịch vụ</span></label>' +
+        '<label class="inline-check"><input type="checkbox" name="maintenanceMode" value="true"' + (service.maintenanceMode ? ' checked' : '') + (schemaReady ? '' : ' disabled') + '><span>Chế độ bảo trì</span></label></div>' +
+        '<div class="field"><label>Thông báo bảo trì</label><input name="maintenanceMessage" maxlength="500" value="' + escapeHtml(service.maintenanceMessage || '') + '" placeholder="Thông báo cho người dùng…"' + (schemaReady ? '' : ' disabled') + '></div>' +
+        (service.readinessNote ? '<p class="small muted">' + escapeHtml(service.readinessNote) + '</p>' : '') +
+        '<button class="secondary" type="submit"' + (schemaReady ? '' : ' disabled') + '>Lưu trạng thái dịch vụ</button>' +
+      '</form>'
+    ).join('') : empty('Chưa có danh mục dịch vụ','Danh mục dịch vụ sẽ xuất hiện khi API Registry sẵn sàng.');
+    return '<div class="app-banner"><div><b>🔌 HENDY · PROVIDER & SERVICE REGISTRY</b><small>Quản lý nhà cung cấp, adapter và chế độ bảo trì tập trung.</small></div><span class="banner-icon">🔌</span></div>' +
+      schemaNotice + providerForm +
+      '<div class="section-head"><h3>Nhà cung cấp đã đăng ký</h3><span>' + providers.length + ' cấu hình</span></div>' +
       (providers.length ? providers.map(p =>
         '<article class="record"><div class="record-top"><div><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(p.serviceKey) + ' · ' + escapeHtml(p.providerKey) + '</small></div>' +
         '<span class="status ' + (p.enabled ? 'completed' : 'pending') + '">' + (p.enabled ? 'Đã bật' : 'Đang tắt') + '</span></div>' +
-        '<div class="two-col"><button type="button" class="tiny-btn" data-provider-edit="' + p.id + '">Sửa</button><button type="button" class="tiny-btn" data-provider-toggle="' + p.id + '">' + (p.enabled ? 'Tắt' : 'Bật') + '</button></div></article>'
-      ).join('') : empty('Chưa đăng ký nhà cung cấp','Thêm cấu hình nhà cung cấp ở biểu mẫu phía trên.'));
+        '<div class="record-meta"><span class="meta-chip">Adapter · ' + escapeHtml(p.adapterLabel || p.adapterKey) + '</span>' +
+        '<span class="status ' + (p.credentialConfigured ? 'completed' : 'pending') + '">' + (p.credentialConfigured ? 'Environment đã cấu hình' : 'Chưa thấy Environment') + '</span>' +
+        '<span class="status ' + (p.lastCheckStatus === 'ok' ? 'completed' : 'pending') + '">' + escapeHtml(p.lastCheckStatus || 'Chưa kiểm tra') + '</span></div>' +
+        '<p class="small muted">' + escapeHtml(p.lastCheckMessage || 'Kiểm tra cấu hình chưa được thực hiện.') + '</p>' +
+        '<div class="two-col"><button type="button" class="tiny-btn" data-provider-edit="' + p.id + '">Sửa</button>' +
+        '<button type="button" class="tiny-btn" data-provider-check="' + p.id + '">Kiểm tra cấu hình</button>' +
+        '<button type="button" class="tiny-btn" data-provider-toggle="' + p.id + '">' + (p.enabled ? 'Tắt' : 'Bật') + '</button>' +
+        '<button type="button" class="danger" data-provider-delete="' + p.id + '">Xóa cấu hình</button></div></article>'
+      ).join('') : empty('Chưa đăng ký nhà cung cấp','Thêm cấu hình nhà cung cấp sau khi schema đã sẵn sàng.')) +
+      '<div class="section-head"><h3>Danh mục dịch vụ & bảo trì</h3><span>' + services.length + ' dịch vụ</span></div>' + serviceForms;
   }
 
   /* 04. VẬN HÀNH BOT */
@@ -1237,6 +1263,27 @@
       await renderPage();
       return;
     }
+    const providerCheck = event.target.closest('[data-provider-check]');
+    if (providerCheck) {
+      const id = Number(providerCheck.dataset.providerCheck);
+      try {
+        const result = await api('/api/admin/provider-registry/providers/' + id + '/check', 'POST', {});
+        toast(result.message || 'Đã kiểm tra cấu hình Environment.');
+        await renderPage();
+      } catch (error) { toast(error.message); }
+      return;
+    }
+    const providerDelete = event.target.closest('[data-provider-delete]');
+    if (providerDelete) {
+      const id = Number(providerDelete.dataset.providerDelete);
+      if (!window.confirm('Xóa cấu hình nhà cung cấp #' + id + ' khỏi Registry? Không xóa Environment hoặc dữ liệu giao dịch.')) return;
+      try {
+        const result = await api('/api/admin/provider-registry/providers/' + id, 'DELETE', {});
+        toast(result.message || 'Đã xóa cấu hình nhà cung cấp.');
+        await renderPage();
+      } catch (error) { toast(error.message); }
+      return;
+    }
     const providerCancel = event.target.closest('[data-provider-edit-cancel]');
     if (providerCancel) { state.adminData.editingProvider = null; await renderPage(); return; }
     const providerToggle = event.target.closest('[data-provider-toggle]');
@@ -1346,6 +1393,12 @@
       } else if (form.id === 'admin-proxy-form') {
         await api('/api/admin/proxy', 'PATCH', {enabled:data.enabled === 'true'});
         toast('Đã cập nhật HomeProxy.');
+        await renderPage();
+      } else if (form.dataset.registryServiceForm) {
+        data.enabled = Boolean(form.querySelector('[name="enabled"]')?.checked);
+        data.maintenanceMode = Boolean(form.querySelector('[name="maintenanceMode"]')?.checked);
+        await api('/api/admin/provider-registry/services/' + encodeURIComponent(form.dataset.registryServiceForm), 'PATCH', data);
+        toast('Đã cập nhật trạng thái dịch vụ.');
         await renderPage();
       } else if (form.id === 'admin-provider-form') {
         const providerId = Number(form.dataset.providerId || 0);

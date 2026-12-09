@@ -82,18 +82,12 @@ if ($autoWebhook) {
     // Explicit environment overrides are optional. If omitted or invalid,
     // TelegramAuth creates a persistent random secret after PostgreSQL migrations.
     $primaryOverride = trim((string) Hendy\Env::get('TELEGRAM_WEBHOOK_SECRET', ''));
-    $secondaryOverride = trim((string) Hendy\Env::get('TELEGRAM_SECOND_WEBHOOK_SECRET', ''));
     foreach ([
         'TELEGRAM_WEBHOOK_SECRET' => $primaryOverride,
-        'TELEGRAM_SECOND_WEBHOOK_SECRET' => $secondaryOverride,
     ] as $secretName => $configuredSecret) {
         if ($configuredSecret !== '' && preg_match($secretPattern, $configuredSecret) !== 1) {
             $warnings[] = $secretName . ' không hợp lệ; backend sẽ tự tạo secret ngẫu nhiên riêng trong PostgreSQL.';
         }
-    }
-    if ($bot2 !== '' && $primaryOverride !== '' && $secondaryOverride !== ''
-        && hash_equals($primaryOverride, $secondaryOverride)) {
-        $errors[] = 'TELEGRAM_WEBHOOK_SECRET và TELEGRAM_SECOND_WEBHOOK_SECRET phải khác nhau.';
     }
 }
 

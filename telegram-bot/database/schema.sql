@@ -110,7 +110,7 @@ ALTER TABLE products
     ADD COLUMN IF NOT EXISTS verified_by TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
 
-DO $
+DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='products_source_permission_status_check') THEN
         ALTER TABLE products ADD CONSTRAINT products_source_permission_status_check
@@ -126,20 +126,9 @@ BEGIN
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='products_credential_env_key_check') THEN
         ALTER TABLE products ADD CONSTRAINT products_credential_env_key_check
-            CHECK (credential_env_key = '' OR credential_env_key ~ '^[A-Z][A-Z0-9_]{2,63}
-    id BIGSERIAL PRIMARY KEY,
-    order_code TEXT NOT NULL UNIQUE,
-    user_id TEXT NOT NULL,
-    product_id BIGINT REFERENCES products(id) ON DELETE SET NULL,
-    product_name TEXT NOT NULL,
-    category TEXT NOT NULL,
-    amount NUMERIC(18, 0) NOT NULL CHECK (amount >= 0),
-    status TEXT NOT NULL DEFAULT 'pending',
-    admin_note TEXT NOT NULL DEFAULT '',
-    delivery_text TEXT NOT NULL DEFAULT '',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+            CHECK (credential_env_key = '' OR credential_env_key ~ '^[A-Z][A-Z0-9_]{2,63}$');
+    END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS wallet_ledger (
     id BIGSERIAL PRIMARY KEY,
@@ -904,10 +893,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON matchmaking_matches, matchmaking_queue,
     matchmaking_player_stats, matchmaking_results TO hendy_bot_app;
 GRANT USAGE, SELECT ON SEQUENCE matchmaking_matches_id_seq, matchmaking_queue_id_seq,
     matchmaking_results_id_seq TO hendy_bot_app;
-);
-    END IF;
-END $;
-
 CREATE INDEX IF NOT EXISTS idx_products_provider_readiness
     ON products(category, is_active, source_permission_status, supplier_access_status, fulfillment_mode);
 

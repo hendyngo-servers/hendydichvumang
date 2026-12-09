@@ -96,9 +96,8 @@ final class BotService
         $chatId = (string) ($chat['id'] ?? '');
         $text = trim((string) ($message['text'] ?? ''));
         $photos = is_array($message['photo'] ?? null) ? $message['photo'] : [];
-        $audioMessage = AiCoverService::isAudioMessage($message);
 
-        if (!preg_match('/^\d{5,20}$/', $userId) || $chatId === '' || ($text === '' && $photos === [] && !$audioMessage)) {
+        if (!preg_match('/^\d{5,20}$/', $userId) || $chatId === '' || ($text === '' && $photos === [])) {
             return;
         }
         if (preg_match('/^\/cancel(?:@\w+)?$/u', $text)) {
@@ -112,36 +111,9 @@ final class BotService
             $this->sendOperationalNotice($chatId);
             return;
         }
-        if (preg_match('/^\\/(?:ai|aifeatures)(?:@\\w+)?$/u', $text)) {
-            $this->showAiFeaturesMenu($chatId);
-            return;
-        }
         if (preg_match('/^\\/code(?:@\\w+)?(?:\\s+(.+))?$/u', $text, $codeMatch)) {
             $this->showCodeTelegramCodes($chatId, trim((string) ($codeMatch[1] ?? '')));
             return;
-        }
-
-        if ($photos !== []) {
-            $pendingPhoto = $this->getPending($userId);
-            $pendingType = (string) ($pendingPhoto['input_type'] ?? '');
-            if ($pendingType === 'ai_image_photo') {
-                $this->handleAiImagePhoto($chatId, $userId, $message, $pendingPhoto);
-                return;
-            }
-            if ($pendingType === 'ai_image_prompt') {
-                $caption = trim((string) ($message['caption'] ?? ''));
-                if ($caption === '') {
-                    $this->telegram->sendMessage($chatId, '🖼️ Hãy gửi mô tả chỉnh sửa trong phần chú thích ảnh hoặc gửi mô tả bằng tin nhắn trước, sau đó gửi ảnh.');
-                    return;
-                }
-                $this->setPending($userId, 'ai_image_photo', ['prompt' => $caption]);
-                $this->handleAiImagePhoto($chatId, $userId, $message, $this->getPending($userId) ?? ['payload' => ['prompt' => $caption]]);
-                return;
-            }
-            if ($text === '') {
-                $this->telegram->sendMessage($chatId, '🖼️ Để chỉnh sửa ảnh, mở 🤖 TÍNH NĂNG AI → CHỈNH SỬA ẢNH AI và làm theo hướng dẫn.');
-                return;
-            }
         }
 
         $firstName = trim((string) ($from['first_name'] ?? ''));
@@ -194,20 +166,6 @@ final class BotService
                 '',
                 'Chọn một nút bên dưới tin nhắn để mở chức năng.',
             ]));
-            return;
-        }
-
-        if (preg_match('/^\\/(?:cover|aicover)(?:@\\w+)?$/u', $text)) {
-            $this->showAiCoverMenu($chatId, $userId);
-            return;
-        }
-        if (preg_match('/^\\/aicover_history(?:@\\w+)?$/u', $text)) {
-            $this->showAiCoverHistory($chatId, $userId);
-            return;
-        }
-        if (preg_match('/^\\/aicover_cancel(?:@\\w+)?$/u', $text)) {
-            AiCoverService::clearSelection($userId);
-            $this->telegram->sendMessage($chatId, 'Đã xóa lựa chọn preset AI Cover. Dùng /aicover để chọn lại.');
             return;
         }
 
@@ -474,130 +432,6 @@ final class BotService
         $this->telegram->sendMessage($chatId, $caption, $replyMarkup);
     }
 
-    private function showAiFeaturesMenu(string $chatId): void
-    {
-        $media = AiMediaService::readiness();
-        $cover = AiCoverService::readiness();
-        $musicReady = (bool) $media['musicEnabled'];
-        $imageReady = (bool) $media['imageEnabled'];
-        $coverReady = (bool) $cover['enabled'];
-        $musicStatus = $musicReady ? '🟢 Đang mở'
-            : (!$media['queueConfigured'] ? '🟡 Worker chưa cấu hình'
-                : (!$media['adminEnabled'] || !$media['musicFlag'] ? '🟡 Admin chưa mở dịch vụ'
-                    : (!$media['musicKeyConfigured'] ? '🟡 Máy chủ chưa có cấu hình âm nhạc' : '🟡 Đang tạm khóa')));
-        $imageStatus = $imageReady ? '🟢 Đang mở'
-            : (!$media['queueConfigured'] ? '🟡 Worker chưa cấu hình'
-                : (!$media['adminEnabled'] || !$media['imageFlag'] ? '🟡 Admin chưa mở dịch vụ'
-                    : (!$media['imageKeyConfigured'] ? '🟡 Máy chủ chưa có cấu hình chỉnh ảnh' : '🟡 Đang tạm khóa')));
-        $coverStatus = $coverReady ? '🟢 Đang mở'
-            : (!$cover['infrastructureReady'] ? '🟡 Worker / Storage chưa sẵn sàng'
-                : (!$cover['voiceReady'] ? '🟡 Đang chờ preset được cấp phép' : '🟡 Admin chưa mở dịch vụ'));
-        $lines = [
-            '🤖 <b>HENDY · TÍNH NĂNG AI</b>',
-            '━━━━━━━━━━━━━━━━━━━━',
-            'Chọn công cụ sáng tạo bạn muốn sử dụng:',
-            '',
-            '🎤 AI Cover: ' . $coverStatus,
-            '🎵 Tạo âm nhạc AI: ' . $musicStatus,
-            '🖼️ Chỉnh sửa ảnh AI: ' . $imageStatus,
-            '',
-            'Các tác vụ được đưa vào hàng đợi và bot sẽ gửi kết quả trực tiếp trong cuộc trò chuyện. API key không hiển thị cho người dùng.',
-        ];
-        $this->telegram->sendMessage($chatId, implode("\n", $lines), [
-            'reply_markup' => $this->inlineMenu([
-                [['text' => '🎤 AI COVER', 'callback_data' => 'member:ai-cover', 'style' => 'success']],
-                [['text' => '🎵 TẠO ÂM NHẠC AI', 'callback_data' => 'member:music-ai', 'style' => 'primary']],
-                [['text' => '🖼️ CHỈNH SỬA ẢNH AI', 'callback_data' => 'member:image-ai', 'style' => 'success']],
-                [['text' => '🏠 MENU CHÍNH', 'callback_data' => 'member:home', 'style' => 'danger']],
-            ]),
-        ]);
-    }
-
-    private function startAiMusic(string $chatId, string $userId): void
-    {
-        if ($this->botKey !== 'primary' || !AiMediaService::featureEnabled('music')) {
-            $this->telegram->sendMessage($chatId, '🎵 TẠO ÂM NHẠC AI hiện chưa được mở. Admin cần bật AI Studio, cấu hình ELEVENLABS_API_KEY và khởi chạy AI Worker trong Render.');
-            return;
-        }
-        $this->setPending($userId, 'ai_music_prompt');
-        $this->telegram->sendMessage($chatId, implode("\n", [
-            '🎵 <b>TẠO ÂM NHẠC AI</b>',
-            'Hãy mô tả bản nhạc bạn muốn tạo: thể loại, cảm xúc, nhạc cụ, nhịp độ và giọng hát (nếu cần).',
-            'Ví dụ: Nhạc pop điện tử vui tươi, giai điệu truyền cảm hứng, piano và synth, nhịp 110 BPM, dài 30 giây.',
-            'Giới hạn mô tả: 5–500 ký tự. Mỗi tài khoản chỉ có một tác vụ AI đang chạy và tối đa ' . max(1, min(10, Env::int('AI_MEDIA_MAX_PER_DAY', 3))) . ' tác vụ/ngày.',
-            'Gửi /cancel để hủy thao tác.',
-        ]));
-    }
-
-    private function startAiImage(string $chatId, string $userId): void
-    {
-        if ($this->botKey !== 'primary' || !AiMediaService::featureEnabled('image')) {
-            $this->telegram->sendMessage($chatId, '🖼️ CHỈNH SỬA ẢNH AI hiện chưa được mở. Admin cần bật AI Studio, cấu hình OPENAI_API_KEY và khởi chạy AI Worker trong Render.');
-            return;
-        }
-        $this->setPending($userId, 'ai_image_prompt');
-        $this->telegram->sendMessage($chatId, implode("\n", [
-            '🖼️ <b>CHỈNH SỬA ẢNH AI</b>',
-            'Bước 1: Gửi mô tả điều bạn muốn thay đổi trên ảnh.',
-            'Bước 2: Gửi một ảnh JPG, PNG hoặc WEBP trong cuộc trò chuyện riêng với bot.',
-            'Ví dụ: Giữ nguyên gương mặt và bố cục, đổi nền thành studio màu xanh đậm, ánh sáng điện ảnh, ảnh chân thực.',
-            'Không gửi ảnh bạn không có quyền sử dụng hoặc ảnh nhạy cảm của người khác.',
-            'Mô tả: 5–1.000 ký tự. Gửi /cancel để hủy thao tác.',
-        ]));
-    }
-
-    private function handleAiImagePhoto(string $chatId, string $userId, array $message, array $pending): void
-    {
-        if ($this->botKey !== 'primary' || !AiMediaService::featureEnabled('image')) {
-            $this->clearPending($userId);
-            $this->telegram->sendMessage($chatId, 'Dịch vụ chỉnh sửa ảnh AI vừa được tạm tắt. Hãy kiểm tra lại sau.');
-            return;
-        }
-        if ((string) ($message['chat']['type'] ?? 'private') !== 'private') {
-            $this->telegram->sendMessage($chatId, 'Vui lòng gửi ảnh trong cuộc trò chuyện riêng với HENDY BOT.');
-            return;
-        }
-        $photos = is_array($message['photo'] ?? null) ? $message['photo'] : [];
-        if ($photos === []) {
-            $this->telegram->sendMessage($chatId, 'Không tìm thấy ảnh hợp lệ. Hãy gửi lại JPG, PNG hoặc WEBP.');
-            return;
-        }
-        $photo = $photos[count($photos) - 1];
-        $fileId = trim((string) ($photo['file_id'] ?? ''));
-        $fileSize = (int) ($photo['file_size'] ?? 0);
-        $prompt = trim((string) (self::jsonArray($pending['payload'] ?? [])['prompt'] ?? ''));
-        $caption = trim((string) ($message['caption'] ?? ''));
-        if ($caption !== '') $prompt = trim($prompt . "\n" . $caption);
-        if ($fileId === '' || ($fileSize > 0 && $fileSize > 20_971_520)) {
-            $this->telegram->sendMessage($chatId, 'Ảnh không hợp lệ hoặc vượt giới hạn 20 MB. Hãy gửi ảnh nhỏ hơn.');
-            return;
-        }
-        if (mb_strlen($prompt, 'UTF-8') < 5 || mb_strlen($prompt, 'UTF-8') > 1000) {
-            $this->telegram->sendMessage($chatId, 'Mô tả chỉnh sửa phải từ 5 đến 1.000 ký tự. Gửi lại mô tả trước khi tải ảnh.');
-            $this->setPending($userId, 'ai_image_prompt');
-            return;
-        }
-        $this->createAiMediaJob($chatId, $userId, 'image', $prompt, $fileId);
-    }
-
-    private function createAiMediaJob(string $chatId, string $userId, string $type, string $prompt, string $sourceFileId = ''): void
-    {
-        try {
-            $job = AiMediaService::create($userId, $this->botKey, $type, $prompt, $sourceFileId);
-            $shortId = substr((string)$job['id'], 0, 8);
-            $this->clearPending($userId);
-            $this->telegram->sendMessage(
-                $chatId,
-                '✅ <b>ĐÃ NHẬN YÊU CẦU AI</b>' . "\n" .
-                'Mã yêu cầu: <code>' . self::escape($shortId) . '</code>' . "\n" .
-                'Trạng thái: <b>Đang chờ xử lý</b>. HENDY sẽ gửi kết quả vào cuộc trò chuyện này khi hoàn tất.' . "\n" .
-                'Hạn mức thử nghiệm: ' . (int)Env::int('AI_MEDIA_MAX_PER_DAY', 3) . ' tác vụ/ngày/tài khoản.'
-            );
-        } catch (Throwable $error) {
-            $this->telegram->sendMessage($chatId, '⚠️ ' . self::escape($error->getMessage()));
-        }
-    }
-
     private function menuConfig(): array
     {
         $row = Database::one('SELECT * FROM bot_menu_configs WHERE bot_key = ?', [$this->botKey]);
@@ -800,35 +634,6 @@ final class BotService
             return;
         }
 
-        if (in_array($action, ['ai-cover','ai-cover:start'], true)) {
-            $this->showAiCoverMenu($chatId, $userId);
-            return;
-        }
-        if ($action === 'ai-cover:accept') {
-            AiCoverService::acceptTerms($userId, $chatId);
-            $this->showAiCoverVoices($chatId, $userId);
-            return;
-        }
-        if ($action === 'ai-cover:history') {
-            $this->showAiCoverHistory($chatId, $userId);
-            return;
-        }
-        if ($action === 'ai-cover:cancel') {
-            AiCoverService::clearSelection($userId);
-            $this->telegram->sendMessage($chatId, 'Đã xóa lựa chọn giọng AI Cover. Dùng /aicover để chọn lại.');
-            return;
-        }
-        if (preg_match('/^ai-cover:voice:([a-z0-9][a-z0-9_-]{1,47})$/', $action, $voiceMatch)) {
-            $voice = AiCoverService::chooseVoice($userId, $chatId, $voiceMatch[1]);
-            $this->telegram->sendMessage(
-                $chatId,
-                '✅ Đã chọn preset <b>' . self::escape((string) $voice['name']) . '</b>.' . "\n\n" .
-                'Bây giờ gửi MP3, WAV, FLAC, M4A, AAC, OGG hoặc OPUS để tạo AI Cover.' . "\n" .
-                'Giới hạn: ' . max(1, min(20, Env::int('AI_COVER_MAX_AUDIO_SIZE_MB', 20))) . ' MB · ' .
-                max(15, min(300, Env::int('AI_COVER_MAX_AUDIO_DURATION_SECONDS', 180))) . ' giây.'
-            );
-            return;
-        }
         if (preg_match('/^matchmaking-(accept|decline|result):(\\d{1,18})$/', $action, $matches)) {
             $matchId = (int) $matches[2];
             if ($matches[1] === 'result') {
@@ -1069,18 +874,6 @@ final class BotService
             case 'customer':
                 $this->showCustomer($chatId, $userId);
                 return;
-            case 'ai-features':
-                $this->showAiFeaturesMenu($chatId);
-                return;
-            case 'music-ai':
-                $this->startAiMusic($chatId, $userId);
-                return;
-            case 'image-ai':
-                $this->startAiImage($chatId, $userId);
-                return;
-            case 'ai-cover':
-                $this->showAiCoverMenu($chatId, $userId);
-                return;
             case 'linked-accounts':
                 $this->showLiveAccounts($chatId, $userId);
                 return;
@@ -1152,122 +945,6 @@ final class BotService
                 return;
             default:
                 $this->sendUnavailableNotice($chatId);
-        }
-    }
-
-    private function showAiCoverMenu(string $chatId, string $userId): void
-    {
-        if ($this->botKey !== 'primary' || !AiCoverService::enabled()) {
-            $this->telegram->sendMessage($chatId, '🎤 AI COVER hiện đang tạm khóa. Admin cần bật worker, lưu trữ riêng tư và preset có hồ sơ cấp phép hợp lệ trước khi mở dịch vụ.');
-            return;
-        }
-        $session = AiCoverService::session($userId);
-        if ($session !== null && !empty($session['terms_accepted_at']) && ($session['terms_version'] ?? '') === AiCoverService::TERMS_VERSION) {
-            $this->showAiCoverVoices($chatId, $userId);
-            return;
-        }
-        $lines = [
-            '🎤 <b>HENDY AI COVER</b>',
-            '━━━━━━━━━━━━━━━━━━━━',
-            'Tạo bản cover từ file audio bạn sở hữu hoặc có quyền xử lý, sử dụng preset giọng đã được chủ sở hữu cho phép.',
-            '',
-            '🔐 Không dùng preset để giả mạo, lừa đảo hoặc khiến người nghe hiểu nhầm danh tính người thật.',
-            '📜 Mỗi preset chỉ được mở khi Admin lưu hồ sơ quyền sử dụng, giấy phép và xác nhận đồng ý của chủ giọng.',
-            '🎵 Chỉ tải lên audio bạn có quyền sử dụng. Không gửi nội dung vi phạm bản quyền.',
-            '📦 Giới hạn mặc định: 20 MB · 180 giây · tối đa 3 tác vụ/ngày.',
-            '',
-            'Bằng cách tiếp tục, bạn xác nhận đã đọc và đồng ý các điều khoản trên.',
-        ];
-        $this->telegram->sendMessage($chatId, implode("\n", $lines), [
-            'reply_markup' => $this->inlineMenu([
-                [['text' => '✅ TÔI ĐỒNG Ý — TIẾP TỤC', 'callback_data' => 'member:ai-cover:accept', 'style' => 'success']],
-                [['text' => '📂 LỊCH SỬ AI COVER', 'callback_data' => 'member:ai-cover:history', 'style' => 'primary']],
-                [['text' => '🏠 MENU CHÍNH', 'callback_data' => 'member:home', 'style' => 'danger']],
-            ]),
-        ]);
-    }
-
-    private function showAiCoverVoices(string $chatId, string $userId): void
-    {
-        $session = AiCoverService::session($userId);
-        if ($session === null || empty($session['terms_accepted_at']) || ($session['terms_version'] ?? '') !== AiCoverService::TERMS_VERSION) {
-            $this->showAiCoverMenu($chatId, $userId);
-            return;
-        }
-        $voices = AiCoverService::availableVoices();
-        if ($voices === []) {
-            $this->telegram->sendMessage(
-                $chatId,
-                '🎙️ Hiện chưa có preset giọng AI Cover nào sẵn sàng. Admin cần thêm model được cấp phép, xác nhận đồng ý của chủ giọng và chờ worker xác minh tệp trong Neon Storage.'
-            );
-            return;
-        }
-        $rows = [];
-        $lines = ['🎙️ <b>CHỌN GIỌNG AI COVER</b>', '━━━━━━━━━━━━━━━━━━━━', 'Chỉ các preset đã xác minh quyền sử dụng và trạng thái model mới xuất hiện:'];
-        foreach ($voices as $index => $voice) {
-            $name = (string) $voice['name'];
-            $lines[] = ($index + 1) . '. <b>' . self::escape($name) . '</b>' .
-                (trim((string) ($voice['description'] ?? '')) !== '' ? ' — ' . self::escape((string) $voice['description']) : '');
-            $rows[] = [[
-                'text' => self::truncate(($index + 1) . '. 🎤 ' . $name, 55),
-                'callback_data' => 'member:ai-cover:voice:' . (string) $voice['id'],
-                'style' => 'success',
-            ]];
-        }
-        $rows[] = [['text' => '📂 LỊCH SỬ AI COVER', 'callback_data' => 'member:ai-cover:history', 'style' => 'primary']];
-        $rows[] = [['text' => '« MENU CHÍNH', 'callback_data' => 'member:home', 'style' => 'danger']];
-        $this->telegram->sendMessage($chatId, implode("\n", $lines), [
-            'reply_markup' => $this->inlineMenu($rows),
-        ]);
-    }
-
-    private function showAiCoverHistory(string $chatId, string $userId): void
-    {
-        if ($this->botKey !== 'primary' || !AiCoverService::enabled()) {
-            $this->telegram->sendMessage($chatId, 'AI Cover hiện đang tạm khóa.');
-            return;
-        }
-        $jobs = AiCoverService::history($userId, 10);
-        if ($jobs === []) {
-            $this->telegram->sendMessage($chatId, 'Bạn chưa có tác vụ AI Cover. Dùng /aicover để bắt đầu.');
-            return;
-        }
-        $labels = ['queued' => 'Đang chờ', 'processing' => 'Đang xử lý', 'completed' => 'Hoàn tất', 'failed' => 'Thất bại', 'cancelled' => 'Đã hủy'];
-        $lines = ['📂 <b>LỊCH SỬ AI COVER</b>', '━━━━━━━━━━━━━━━━━━━━'];
-        foreach ($jobs as $job) {
-            $lines[] = '• <code>' . self::escape(substr((string) $job['id'], 0, 8)) . '</code> · ' .
-                self::escape((string) $job['voice_name']) . ' · ' .
-                self::escape($labels[(string) $job['status']] ?? (string) $job['status']);
-        }
-        $this->telegram->sendMessage($chatId, implode("\n", $lines), [
-            'reply_markup' => $this->inlineMenu([[
-                ['text' => '🎤 CHỌN GIỌNG', 'callback_data' => 'member:ai-cover:start', 'style' => 'success'],
-                ['text' => '🏠 MENU', 'callback_data' => 'member:home', 'style' => 'danger'],
-            ]]),
-        ]);
-    }
-
-    private function handleAiCoverAudioMessage(string $chatId, string $userId, int $updateId, array $message): void
-    {
-        if ($this->botKey !== 'primary' || !AiCoverService::enabled()) {
-            $this->telegram->sendMessage($chatId, '🎤 AI COVER hiện chưa mở. Dùng /aicover để xem trạng thái dịch vụ.');
-            return;
-        }
-        if ((string) ($message['chat']['type'] ?? 'private') !== 'private') {
-            $this->telegram->sendMessage($chatId, 'Vui lòng gửi audio trong cuộc trò chuyện riêng với HENDY BOT.');
-            return;
-        }
-        try {
-            $job = AiCoverService::queueAudio($userId, $chatId, $updateId, $message, $this->telegram);
-            $this->telegram->sendMessage(
-                $chatId,
-                '✅ <b>ĐÃ NHẬN AUDIO AI COVER</b>' . "\n" .
-                'Mã tác vụ: <code>' . self::escape(substr((string) $job['id'], 0, 8)) . '</code>' . "\n" .
-                'Trạng thái: <b>Đang chờ AI Worker</b>.' . "\n" .
-                'Bot sẽ gửi MP3 khi xử lý xong. Dùng /aicover_history để xem tiến độ.'
-            );
-        } catch (Throwable $error) {
-            $this->telegram->sendMessage($chatId, '⚠️ Không thể nhận audio AI Cover: ' . self::escape($error->getMessage()));
         }
     }
 
@@ -1541,7 +1218,6 @@ final class BotService
         $lines[] = '';
         $lines[] = '⚔️ Ghép đôi: có ghép nhanh/xếp hạng, xác nhận hai bên và xử lý tranh chấp.';
         $lines[] = '🎬 Vietsub: nhận link, tạo job; xử lý thực tế phụ thuộc VIDEO Worker.';
-        $lines[] = '🤖 AI: mở riêng từng công cụ khi Worker, nhà cung cấp và quyền sử dụng đạt yêu cầu.';
         $keyboard[] = [
             ['text' => '⚔️ GHÉP ĐÔI', 'callback_data' => 'member:matchmaking', 'style' => 'success'],
             ['text' => '🎬 VIETSUB', 'callback_data' => 'member:vietsub'],
@@ -1554,7 +1230,6 @@ final class BotService
             ['text' => '🧾 ĐƠN HÀNG', 'callback_data' => 'member:orders'],
             ['text' => '📜 LỊCH SỬ', 'callback_data' => 'member:history'],
         ];
-        $keyboard[] = [['text' => '🤖 TÍNH NĂNG AI', 'callback_data' => 'member:ai-features']];
         $keyboard[] = [['text' => '🏠 MENU CHÍNH', 'callback_data' => 'member:home']];
         $this->telegram->sendMessage($chatId, implode(PHP_EOL, $lines), ['reply_markup' => $this->inlineMenu($keyboard)]);
     }
@@ -2877,6 +2552,12 @@ final class BotService
             return false;
         }
 
+        $pendingType = (string) ($pending['input_type'] ?? '');
+        if (in_array($pendingType, ['ai_music_prompt','ai_image_prompt','ai_image_photo'], true)) {
+            $this->clearPending($userId);
+            $this->telegram->sendMessage($chatId, 'Tác vụ AI cũ đã ngừng hỗ trợ; dữ liệu nhập tạm đã được xóa.');
+            return true;
+        }
         $payload = self::jsonArray($pending['payload'] ?? []);
         switch ((string) $pending['input_type']) {
             case 'matchmaking_result':
@@ -3041,27 +2722,6 @@ final class BotService
                 } catch (Throwable $error) {
                     $this->telegram->sendMessage($chatId, '❌ Không thể tạo video job: ' . self::escape($error->getMessage()));
                 }
-                return true;
-
-            case 'ai_music_prompt':
-                if (mb_strlen($text, 'UTF-8') < 5 || mb_strlen($text, 'UTF-8') > 500) {
-                    $this->telegram->sendMessage($chatId, 'Mô tả nhạc cần từ 5 đến 500 ký tự. Hãy gửi lại hoặc dùng /cancel để hủy.');
-                    return true;
-                }
-                $this->createAiMediaJob($chatId, $userId, 'music', $text);
-                return true;
-
-            case 'ai_image_prompt':
-                if (mb_strlen($text, 'UTF-8') < 5 || mb_strlen($text, 'UTF-8') > 1000) {
-                    $this->telegram->sendMessage($chatId, 'Mô tả chỉnh ảnh cần từ 5 đến 1.000 ký tự. Hãy gửi lại hoặc dùng /cancel để hủy.');
-                    return true;
-                }
-                $this->setPending($userId, 'ai_image_photo', ['prompt' => $text]);
-                $this->telegram->sendMessage($chatId, '✅ Đã nhận mô tả. Bây giờ gửi một ảnh JPG, PNG hoặc WEBP (tối đa 20 MB) để AI chỉnh sửa.');
-                return true;
-
-            case 'ai_image_photo':
-                $this->telegram->sendMessage($chatId, '🖼️ HENDY đang chờ ảnh đầu vào. Gửi ảnh JPG, PNG hoặc WEBP hoặc dùng /cancel để hủy.');
                 return true;
 
             case 'giftcode':

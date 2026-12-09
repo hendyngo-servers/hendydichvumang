@@ -16,7 +16,6 @@ require dirname(__DIR__) . '/app/Realtime.php';
 require dirname(__DIR__) . '/app/OperationsService.php';
 require dirname(__DIR__) . '/app/MatchmakingService.php';
 require dirname(__DIR__) . '/app/ProxyService.php';
-require dirname(__DIR__) . '/app/AiMediaService.php';
 require dirname(__DIR__) . '/app/BotService.php';
 
 Hendy\Env::load(dirname(__DIR__) . '/.env');

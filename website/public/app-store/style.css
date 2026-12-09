@@ -194,3 +194,10 @@ body.modal-open{overflow:hidden}
 .master-release-link{display:inline-block;margin-top:13px}
 .master-release-footnote{font-size:9px;color:#8996a9;line-height:1.6;margin:14px 0 0}
 @media(max-width:650px){.master-release-section{margin:0 14px 45px;padding:19px 14px}.master-release-heading{flex-direction:column}.master-asset{align-items:flex-start;flex-direction:column}.master-asset-actions{width:100%}.master-download,.master-checksum{flex:1;text-align:center}}
+
+
+/* Static interaction policy: keep interface responsive without decorative motion. */
+*,*::before,*::after{animation:none!important;transition:none!important}
+.platform-tile:hover,.platform-tile.active{transform:none!important}
+.app-card:hover{transform:none!important}
+.loading-ring{animation:none!important}

@@ -87,8 +87,11 @@
     const items = state.releases.filter(item => {
       const platformMatch = state.platform === 'all' || item.platform === state.platform;
       const categoryMatch = state.category === 'all' || item.category === state.category;
-      const haystack = [item.name,item.description,item.version,item.filename,item.platform,item.category,item.publisherName]
-        .map(value => String(value || '').toLocaleLowerCase('vi')).join(' ');
+      const haystack = [
+        item.name,item.description,item.version,item.filename,item.platform,item.category,
+        item.publisherName,item.slug,item.id,item.packageId,item.architecture,item.minimumOs,
+        item.channel,item.releaseNotes,item.installNotes,item.sha256
+      ].map(value => String(value || '').toLocaleLowerCase('vi')).join(' ');
       return platformMatch && categoryMatch && (!term || haystack.includes(term));
     });
     const sort = String(byId('sort-select')?.value || 'default');
@@ -526,8 +529,14 @@
   }
 
   const detected = detectDevice();
+  const supportedPlatforms = ['windows','android','macos','linux','web','all'];
+  const requestedPlatform = String(new URLSearchParams(window.location.search).get('device') || '').toLowerCase();
+  const initialPlatform = supportedPlatforms.includes(requestedPlatform)
+    ? requestedPlatform
+    : (supportedPlatforms.includes(detected) ? detected : 'all');
   const deviceHint = byId('device-hint');
-  if (deviceHint) deviceHint.textContent = 'Thiết bị hiện tại: ' + (platformNames[detected] || 'Trình duyệt') + '. Chọn nền tảng khác để xem gói tương thích.';
+  if (deviceHint) deviceHint.textContent = 'Thiết bị hiện tại: ' + (platformNames[detected] || 'Trình duyệt') + '. Đang hiển thị ' + (platformNames[initialPlatform] || 'tất cả nền tảng') + '; có thể đổi bộ lọc bên dưới.';
+  setFilter('platform',initialPlatform);
   byId('year').textContent = String(new Date().getFullYear());
   byId('search-input')?.addEventListener('input',renderCatalog);
   byId('sort-select')?.addEventListener('change',renderCatalog);

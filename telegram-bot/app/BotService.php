@@ -575,6 +575,21 @@ final class BotService
         while ($buttons !== []) {
             $current = array_splice($buttons, 0, $widths[$widthIndex]);
             foreach ($current as &$button) {
+                // Reuse configured Telegram animated custom emoji for submenu
+                // buttons too. Telegram animates the emoji asset itself; CSS
+                // animations cannot run inside Telegram's native keyboard.
+                if (empty($button['icon_custom_emoji_id'])) {
+                    $buttonIcons = self::jsonArray($this->menuConfig()['button_icons'] ?? []);
+                    $callback = (string) ($button['callback_data'] ?? '');
+                    $action = str_starts_with($callback, 'member:') ? substr($callback, 7) : '';
+                    $iconId = (string) ($buttonIcons[$action] ?? '');
+                    if ($iconId === '' && str_contains($action, ':')) {
+                        $iconId = (string) ($buttonIcons[explode(':', $action, 2)[0]] ?? '');
+                    }
+                    if (preg_match('/^[0-9]{5,32}$/', $iconId) === 1) {
+                        $button['icon_custom_emoji_id'] = $iconId;
+                    }
+                }
                 $style = (string) ($button['style'] ?? '');
                 if (!in_array($style, ['primary', 'success', 'danger'], true)) {
                     $intent = mb_strtolower(

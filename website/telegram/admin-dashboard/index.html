@@ -811,6 +811,13 @@
     const release = variants[selectedPlatform] && typeof variants[selectedPlatform] === 'object' ? variants[selectedPlatform] : {};
     const published = release.published === true;
     const ready = Boolean(selected && selected.isSellable);
+    const workflowState = state.adminData.storeReleaseWorkflows || {};
+    const workflowRuns = Array.isArray(workflowState.runs) ? workflowState.runs.slice(0,5) : [];
+    const ciMonitor = '<section class="card ci-monitor"><div class="section-head"><h3>🧪 CI / BUILD MONITOR</h3><span>' + (workflowState.connected ? 'Đã kết nối GitHub' : 'Chưa kết nối GitHub') + '</span></div>' +
+      '<p class="muted small">' + escapeHtml(workflowState.message || 'Theo dõi workflow CI cố định trên nhánh chính. Chạy CI không tự ghi mã nguồn hoặc deploy production.') + '</p>' +
+      '<button type="button" class="primary" data-store-release-dispatch"' + (workflowState.connected ? '' : ' disabled') + '>▶ Chạy CI ngay</button>' +
+      (workflowRuns.length ? workflowRuns.map(run => '<div class="list-row"><div><b>' + escapeHtml(run.name || run.displayTitle || 'HENDY CI') + '</b><small>' + escapeHtml(run.branch || 'main') + ' · ' + escapeHtml(run.event || 'push') + '</small></div><span class="status ' + (run.conclusion === 'success' ? 'completed' : (run.conclusion === 'failure' ? 'rejected' : 'pending')) + '">' + escapeHtml(run.conclusion || run.status || 'queued') + '</span></div>').join('') : '<div class="empty">Chưa có lần chạy CI được trả về.</div>') +
+      '</section>';
 
     const options = products.map(item => '<option value="' + escapeHtml(item.id) + '"' + (String(item.id) === selectedId ? ' selected' : '') + '>' +
       escapeHtml(item.name) + ' · #' + escapeHtml(item.id) + ' · ' + (item.isSellable ? 'Đủ điều kiện' : 'Chưa sẵn sàng') + '</option>').join('');
@@ -847,7 +854,7 @@
         '<div class="field"><label>Tệp cài đặt (tối đa 200 MB)</label><input name="releaseFile" type="file" required></div>' +
         '<div class="field"><label>Release notes</label><textarea name="releaseNotes" rows="3"></textarea></div>' +
         '<button class="primary" type="submit"' + (ready ? '' : ' disabled') + '>⬆ Upload binary</button></form>' : empty('Chọn sản phẩm trước','Cần có hồ sơ sản phẩm trước khi upload binary.')) +
-      '</div></div>';
+      '</div></div>' + ciMonitor;
   }
 
   /* 03. NGUỒN & NHÀ CUNG CẤP */
@@ -1233,6 +1240,26 @@
       syncSidebarMenuState();
       if (adminTabButton.closest('.sidebar')) document.body.classList.remove('sidebar-open');
       await renderPage();
+      return;
+    }
+    const runStoreReleaseCi = event.target.closest('[data-store-release-dispatch]');
+    if (runStoreReleaseCi) {
+      if (!window.confirm('Chạy HENDY monorepo CI trên nhánh main? Thao tác này chỉ dispatch workflow kiểm thử, không xóa dữ liệu hoặc tự deploy.')) return;
+      runStoreReleaseCi.disabled = true;
+      runStoreReleaseCi.classList.add('is-loading');
+      try {
+        const result = await api('/api/admin/source-control/workflows/dispatch', 'POST', {});
+        toast(result.message || 'Đã gửi yêu cầu chạy CI.');
+        await adminLoad('store-releases');
+        await renderPage();
+      } catch (error) {
+        toast(error.message);
+      } finally {
+        if (runStoreReleaseCi.isConnected) {
+          runStoreReleaseCi.disabled = false;
+          runStoreReleaseCi.classList.remove('is-loading');
+        }
+      }
       return;
     }
     const databaseRefresh = event.target.closest('[data-database-readiness-refresh]');

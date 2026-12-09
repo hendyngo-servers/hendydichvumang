@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="hendy-build" content="2026.12.09.4">
+  <meta name="hendy-build" content="2026.12.10.1">
   <meta name="theme-color" content="#f4f6fb">
   <meta name="description" content="HENDY Commerce Workspace — không gian vận hành sản phẩm, ứng dụng và dịch vụ số.">
   <title>HENDY ADMIN · CONTROL CENTER</title>
@@ -345,6 +345,22 @@
     @media(max-width:760px){.admin-tab-view,.admin-tab-content{gap:11px}.release-checklist{grid-template-columns:1fr}.release-history-item{grid-template-columns:1fr}.admin-tab-content .grid-2{grid-template-columns:1fr}}
 
     body.admin-view-active *,body.admin-view-active *::before,body.admin-view-active *::after{animation:none!important;transition:none!important}
+    /* HENDY 2026.12.10 — static icons and clearly separated Admin work areas. */
+    .menu-item .menu-icon{
+      width:22px;height:20px;display:grid;place-items:center;flex:none;
+      border-radius:5px;background:#f1f4fa;color:#687891;
+      font-size:7px;font-weight:900;letter-spacing:-.02em;
+    }
+    .menu-item.active .menu-icon{background:#e6edff;color:#315efb}
+    .admin-tab-view{width:100%;max-width:1440px;gap:16px}
+    .admin-tab-content{width:100%;gap:16px}
+    .admin-tab-content .card,.admin-tab-content .record,.admin-tab-content .stat,
+    .admin-tab-content .notice,.admin-tab-content .empty,.admin-tab-content .form,
+    .admin-tab-content .source-panel{min-width:0;overflow-wrap:anywhere}
+    .banner-icon:empty{display:none!important}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    @media(max-width:760px){.admin-tab-view,.admin-tab-content{gap:12px}}
+
   </style>
 
   <link rel="stylesheet" href="/styles/buttons.css?v=2026.12.09.4">
@@ -356,48 +372,48 @@
       <div><h2>HENDY <span>ADMIN</span></h2><small>CONTROL CENTER · PRIVATE</small></div>
     </div>
     <nav class="sidebar-menu" aria-label="Các khu vực quản trị">
-      <button class="menu-item menu-overview active" type="button" data-admin-tab="overview"><span class="menu-icon">⌂</span>Tổng quan</button>
+      <button class="menu-item menu-overview active" type="button" data-admin-tab="overview"><span class="menu-icon" aria-hidden="true">OV</span>Tổng quan</button>
       <details class="nav-group" open>
         <summary class="nav-group-title"><span class="group-mark">01</span>Kinh doanh & khách hàng</summary>
-        <button class="menu-item" type="button" data-admin-tab="users"><span class="menu-icon">👥</span>Thành viên & tài khoản</button>
-        <button class="menu-item" type="button" data-admin-tab="orders"><span class="menu-icon">🧾</span>Đơn hàng</button>
-        <button class="menu-item" type="button" data-admin-tab="payments"><span class="menu-icon">💳</span>Nạp tiền</button>
-        <button class="menu-item" type="button" data-admin-tab="tickets"><span class="menu-icon">🎧</span>Ticket hỗ trợ</button>
-        <button class="menu-item" type="button" data-admin-tab="products"><span class="menu-icon">📦</span>Sản phẩm & dịch vụ</button>
-        <button class="menu-item" type="button" data-admin-tab="vouchers"><span class="menu-icon">🎟️</span>Voucher 72H</button>
-        <button class="menu-item" type="button" data-admin-tab="giftcodes"><span class="menu-icon">🎁</span>Giftcode</button>
+        <button class="menu-item" type="button" data-admin-tab="users"><span class="menu-icon" aria-hidden="true">US</span>Thành viên & tài khoản</button>
+        <button class="menu-item" type="button" data-admin-tab="orders"><span class="menu-icon" aria-hidden="true">OR</span>Đơn hàng</button>
+        <button class="menu-item" type="button" data-admin-tab="payments"><span class="menu-icon" aria-hidden="true">PM</span>Nạp tiền</button>
+        <button class="menu-item" type="button" data-admin-tab="tickets"><span class="menu-icon" aria-hidden="true">TK</span>Ticket hỗ trợ</button>
+        <button class="menu-item" type="button" data-admin-tab="products"><span class="menu-icon" aria-hidden="true">PR</span>Sản phẩm & dịch vụ</button>
+        <button class="menu-item" type="button" data-admin-tab="vouchers"><span class="menu-icon" aria-hidden="true">VC</span>Voucher 72H</button>
+        <button class="menu-item" type="button" data-admin-tab="giftcodes"><span class="menu-icon" aria-hidden="true">GC</span>Giftcode</button>
       </details>
       <details class="nav-group" open>
         <summary class="nav-group-title"><span class="group-mark">02</span>App Store</summary>
-        <button class="menu-item" type="button" data-admin-tab="store-releases"><span class="menu-icon">🚀</span>Quản lý bản phát hành</button>
+        <button class="menu-item" type="button" data-admin-tab="store-releases"><span class="menu-icon" aria-hidden="true">AS</span>Quản lý bản phát hành</button>
       </details>
       <details class="nav-group">
         <summary class="nav-group-title"><span class="group-mark">03</span>Nguồn & nhà cung cấp</summary>
-        <button class="menu-item" type="button" data-admin-tab="service-readiness"><span class="menu-icon">🧭</span>Kiểm tra sẵn sàng</button>
-        <button class="menu-item" type="button" data-admin-tab="provider-registry"><span class="menu-icon">🔌</span>Provider Registry</button>
+        <button class="menu-item" type="button" data-admin-tab="service-readiness"><span class="menu-icon" aria-hidden="true">SR</span>Kiểm tra sẵn sàng</button>
+        <button class="menu-item" type="button" data-admin-tab="provider-registry"><span class="menu-icon" aria-hidden="true">PV</span>Provider Registry</button>
       </details>
       <details class="nav-group">
         <summary class="nav-group-title"><span class="group-mark">04</span>Vận hành Bot</summary>
-        <button class="menu-item" type="button" data-admin-tab="bot-menus"><span class="menu-icon">🎛️</span>Trình tạo Menu Bot</button>
-        <button class="menu-item" type="button" data-admin-tab="operations"><span class="menu-icon">🛠️</span>Bảo trì & nâng cấp</button>
-        <button class="menu-item" type="button" data-admin-tab="proxy"><span class="menu-icon">🌐</span>Proxy / HomeProxy</button>
-        <button class="menu-item" type="button" data-admin-tab="modules"><span class="menu-icon">🧩</span>Tệp & module</button>
+        <button class="menu-item" type="button" data-admin-tab="bot-menus"><span class="menu-icon" aria-hidden="true">MN</span>Trình tạo Menu Bot</button>
+        <button class="menu-item" type="button" data-admin-tab="operations"><span class="menu-icon" aria-hidden="true">OP</span>Bảo trì & nâng cấp</button>
+        <button class="menu-item" type="button" data-admin-tab="proxy"><span class="menu-icon" aria-hidden="true">PX</span>Proxy / HomeProxy</button>
+        <button class="menu-item" type="button" data-admin-tab="modules"><span class="menu-icon" aria-hidden="true">MD</span>Tệp & module</button>
       </details>
       <details class="nav-group">
         <summary class="nav-group-title"><span class="group-mark">05</span>Tác vụ & nội dung</summary>
-        <button class="menu-item" type="button" data-admin-tab="code-telegram"><span class="menu-icon">📡</span>Code Telegram</button>
-        <button class="menu-item" type="button" data-admin-tab="video-jobs"><span class="menu-icon">🎬</span>Video Jobs</button>
+        <button class="menu-item" type="button" data-admin-tab="code-telegram"><span class="menu-icon" aria-hidden="true">CT</span>Code Telegram</button>
+        <button class="menu-item" type="button" data-admin-tab="video-jobs"><span class="menu-icon" aria-hidden="true">VJ</span>Video Jobs</button>
       </details>
       <details class="nav-group">
         <summary class="nav-group-title"><span class="group-mark">06</span>Hệ thống & cấu hình</summary>
-        <button class="menu-item" type="button" data-admin-tab="runtime"><span class="menu-icon">🛰️</span>Trạng thái hệ thống</button>
-        <button class="menu-item" type="button" data-admin-tab="source-control"><span class="menu-icon">🧑‍💻</span>Mã nguồn</button>
-        <button class="menu-item" type="button" data-admin-tab="settings"><span class="menu-icon">⚙️</span>Cấu hình chung</button>
-        <button class="menu-item" type="button" data-admin-tab="audit"><span class="menu-icon">📋</span>Nhật ký quản trị</button>
+        <button class="menu-item" type="button" data-admin-tab="runtime"><span class="menu-icon" aria-hidden="true">RT</span>Trạng thái hệ thống</button>
+        <button class="menu-item" type="button" data-admin-tab="source-control"><span class="menu-icon" aria-hidden="true">SC</span>Mã nguồn</button>
+        <button class="menu-item" type="button" data-admin-tab="settings"><span class="menu-icon" aria-hidden="true">ST</span>Cấu hình chung</button>
+        <button class="menu-item" type="button" data-admin-tab="audit"><span class="menu-icon" aria-hidden="true">AU</span>Nhật ký quản trị</button>
       </details>
     </nav>
     <div class="sidebar-footer">
-      <a href="/">↗ Trang chủ HENDY</a>
+      <a href="/"> Trang chủ HENDY</a>
     </div>
   </aside>
 
@@ -652,17 +668,17 @@
   function adminOverview() {
     const d = state.adminData.overview || {};
     const metrics = [
-      ['👥','Tổng thành viên',Number(d.users || 0),'Tài khoản đã đăng ký'],
-      ['📦','Sản phẩm đang bán',Number(d.activeProducts || 0),'Sản phẩm khả dụng'],
-      ['🧾','Đơn hàng 30 ngày',Number(d.ordersLast30Days || 0),'Đơn phát sinh gần đây'],
-      ['🎧','Ticket cần xử lý',Number(d.openTickets || 0),'Yêu cầu hỗ trợ đang mở'],
-      ['💳','Nạp chờ duyệt',Number(d.pendingPayments || 0),'Cần đối soát sao kê'],
-      ['🎬','Video đang chờ',Number(d.queuedVideoJobs || 0),'Tác vụ trong hàng đợi']
+      ['','Tổng thành viên',Number(d.users || 0),'Tài khoản đã đăng ký'],
+      ['','Sản phẩm đang bán',Number(d.activeProducts || 0),'Sản phẩm khả dụng'],
+      ['','Đơn hàng 30 ngày',Number(d.ordersLast30Days || 0),'Đơn phát sinh gần đây'],
+      ['','Ticket cần xử lý',Number(d.openTickets || 0),'Yêu cầu hỗ trợ đang mở'],
+      ['','Nạp chờ duyệt',Number(d.pendingPayments || 0),'Cần đối soát sao kê'],
+      ['','Video đang chờ',Number(d.queuedVideoJobs || 0),'Tác vụ trong hàng đợi']
     ];
     const queues = [
-      {tab:'payments',icon:'💳',label:'Yêu cầu nạp tiền',hint:'Kiểm tra nội dung và sao kê trước khi duyệt.',value:Number(d.pendingPayments || 0),action:'Mở nạp tiền'},
-      {tab:'tickets',icon:'🎧',label:'Ticket hỗ trợ',hint:'Theo dõi phản hồi và trạng thái xử lý.',value:Number(d.openTickets || 0),action:'Mở ticket'},
-      {tab:'video-jobs',icon:'🎬',label:'Video Jobs',hint:'Kiểm tra các tác vụ đang chờ worker.',value:Number(d.queuedVideoJobs || 0),action:'Mở hàng đợi'}
+      {tab:'payments',icon:'',label:'Yêu cầu nạp tiền',hint:'Kiểm tra nội dung và sao kê trước khi duyệt.',value:Number(d.pendingPayments || 0),action:'Mở nạp tiền'},
+      {tab:'tickets',icon:'',label:'Ticket hỗ trợ',hint:'Theo dõi phản hồi và trạng thái xử lý.',value:Number(d.openTickets || 0),action:'Mở ticket'},
+      {tab:'video-jobs',icon:'',label:'Video Jobs',hint:'Kiểm tra các tác vụ đang chờ worker.',value:Number(d.queuedVideoJobs || 0),action:'Mở hàng đợi'}
     ];
     return '<div class="overview-layout">' +
       '<div class="stat-grid">' + metrics.map(item =>
@@ -682,7 +698,7 @@
   /* 01. KINH DOANH & KHÁCH HÀNG */
   function adminUsers() {
     const users = state.adminData.users || [];
-    return '<form class="card form member-search-form" id="admin-user-search"><div class="field"><label>Tìm theo Telegram ID, tên hoặc username</label><input name="search" placeholder="Nhập ID, tên hoặc @username…"></div><button class="secondary" type="submit">🔍 Tìm thành viên</button></form>' +
+    return '<form class="card form member-search-form" id="admin-user-search"><div class="field"><label>Tìm theo Telegram ID, tên hoặc username</label><input name="search" placeholder="Nhập ID, tên hoặc @username…"></div><button class="secondary" type="submit"> Tìm thành viên</button></form>' +
       (users.length ? users.map(user => {
         const blocked = Boolean(user.is_blocked);
         const userId = String(user.user_id || '');
@@ -690,7 +706,7 @@
         const vipLevel = Number(user.vip_level || 0);
         return '<article class="record user-record">' +
           '<div class="user-record-header"><div class="user-identity"><b class="record-title">' + escapeHtml(displayName) + '</b>' +
-          '<div class="record-meta"><span class="meta-chip">Telegram ID · ' + escapeHtml(userId) + '</span><span class="meta-chip vip-meta">VIP ' + vipLevel + '</span><span class="status ' + (blocked ? 'blocked' : 'active') + '">' + (blocked ? '⛔ Đang khóa' : '● Đang hoạt động') + '</span></div></div>' +
+          '<div class="record-meta"><span class="meta-chip">Telegram ID · ' + escapeHtml(userId) + '</span><span class="meta-chip vip-meta">VIP ' + vipLevel + '</span><span class="status ' + (blocked ? 'blocked' : 'active') + '">' + (blocked ? ' Đang khóa' : '● Đang hoạt động') + '</span></div></div>' +
           '<div class="user-balance"><small>Số dư hiện tại</small><strong class="price">' + money(user.balance) + '</strong></div></div>' +
           '<div class="user-action-grid">' +
             '<section class="user-action-panel"><div class="section-head"><h4>Quyền truy cập</h4><span>Bot & Website</span></div>' +
@@ -763,7 +779,7 @@
     const databaseName = String(dbStatus.database || 'Chưa xác định');
     const productSchemaPanel = dbStatus.available !== true
       ? '<div class="notice warn"><b>Chưa đọc được trạng thái database.</b> ' + escapeHtml(dbStatus.message || 'Không thể xác minh PostgreSQL.') + '</div>'
-      : '<div class="card"><div class="record-top"><div><b>🗄️ DATABASE ĐANG KẾT NỐI</b><small>Database: ' + escapeHtml(databaseName) + ' · Role: ' + escapeHtml(dbStatus.runtimeRole || '—') + '</small></div><span class="status ' + (supplierSchemaReady ? 'completed' : 'pending') + '">' + (supplierSchemaReady ? 'Đã sẵn sàng' : 'Thiếu migration') + '</span></div>' +
+      : '<div class="card"><div class="record-top"><div><b> DATABASE ĐANG KẾT NỐI</b><small>Database: ' + escapeHtml(databaseName) + ' · Role: ' + escapeHtml(dbStatus.runtimeRole || '—') + '</small></div><span class="status ' + (supplierSchemaReady ? 'completed' : 'pending') + '">' + (supplierSchemaReady ? 'Đã sẵn sàng' : 'Thiếu migration') + '</span></div>' +
         '<div class="list-row"><span>Product Supplier Readiness</span><span class="status ' + (supplierSchemaReady ? 'completed' : 'pending') + '">' + (supplierSchemaReady ? 'Đã sẵn sàng' : 'Chưa sẵn sàng') + '</span></div>' +
         '<div class="list-row"><span>Provider & Service Registry</span><span class="status ' + (registrySchema.schemaReady ? 'completed' : 'pending') + '">' + (registrySchema.schemaReady ? 'Đã có bảng' : 'Chưa sẵn sàng') + '</span></div>' +
         (supplierSchemaReady ? '' : '<div class="notice warn"><b>Chờ đồng bộ database.</b><p>Chỉ chạy migration bằng migration runner riêng đã xác nhận đúng database đích và có bản sao lưu. Biến Environment cần dùng là <code>MIGRATION_DATABASE_URL</code>; không bật tự động DDL trên Bot production.</p></div>') +
@@ -852,9 +868,9 @@
     const ready = Boolean(selected && selected.isSellable);
     const workflowState = state.adminData.storeReleaseWorkflows || {};
     const workflowRuns = Array.isArray(workflowState.runs) ? workflowState.runs.slice(0,5) : [];
-    const ciMonitor = '<section class="card ci-monitor"><div class="section-head"><h3>🧪 CI / BUILD MONITOR</h3><span>' + (workflowState.connected ? 'Đã kết nối GitHub' : 'Chưa kết nối GitHub') + '</span></div>' +
+    const ciMonitor = '<section class="card ci-monitor"><div class="section-head"><h3> CI / BUILD MONITOR</h3><span>' + (workflowState.connected ? 'Đã kết nối GitHub' : 'Chưa kết nối GitHub') + '</span></div>' +
       '<p class="muted small">' + escapeHtml(workflowState.message || 'Theo dõi workflow CI cố định trên nhánh chính. Chạy CI không tự ghi mã nguồn hoặc deploy production.') + '</p>' +
-      '<button type="button" class="primary" data-store-release-dispatch"' + (workflowState.connected ? '' : ' disabled') + '>▶ Chạy CI ngay</button>' +
+      '<button type="button" class="primary" data-store-release-dispatch"' + (workflowState.connected ? '' : ' disabled') + '> Chạy CI ngay</button>' +
       (workflowRuns.length ? workflowRuns.map(run => '<div class="list-row"><div><b>' + escapeHtml(run.name || run.displayTitle || 'HENDY CI') + '</b><small>' + escapeHtml(run.branch || 'main') + ' · ' + escapeHtml(run.event || 'push') + '</small></div><span class="status ' + (run.conclusion === 'success' ? 'completed' : (run.conclusion === 'failure' ? 'rejected' : 'pending')) + '">' + escapeHtml(run.conclusion || run.status || 'queued') + '</span></div>').join('') : '<div class="empty">Chưa có lần chạy CI được trả về.</div>') +
       '</section>';
 
@@ -907,11 +923,11 @@
       '</div><p class="small muted">Danh sách này hỗ trợ rà soát trang hiển thị; điều kiện công khai thực tế vẫn do API kiểm tra và khóa theo trạng thái quyền nguồn.</p></section>';
     const sourceArchive = metadata.storeSourceArchive && typeof metadata.storeSourceArchive === 'object' ? metadata.storeSourceArchive : {};
     const sourceArchivePanel = selected
-      ? '<section class="card source-archive-panel"><div class="section-head"><h3>📦 Source ZIP riêng tư</h3><span class="status ' + (sourceArchive.filename ? 'completed' : 'pending') + '">' + (sourceArchive.filename ? 'Đã lưu' : 'Chưa có source') + '</span></div>' +
-        (sourceArchive.filename ? '<div class="record-top"><div><b>' + escapeHtml(sourceArchive.filename) + '</b><small>Chỉ Admin · ' + escapeHtml(sourceArchive.uploadedAt || '') + '</small></div><span>' + sizeLabel(sourceArchive.sizeBytes) + '</span></div><div class="list-row"><span>SHA-256</span><code>' + escapeHtml(sourceArchive.sha256 || '—') + '</code></div><button type="button" class="secondary" data-store-source-download="' + escapeHtml(selected.id) + '">⬇ Tải source ZIP riêng tư</button>' : '<p class="muted small">Source ZIP được lưu riêng, không hiển thị công khai và không tự giải nén/thực thi.</p>') +
-        '<form class="card form" id="store-source-upload-form" data-product-id="' + escapeHtml(selected.id) + '"><div class="field"><label>Source archive (ZIP, tối đa 100 MB)</label><input type="file" name="sourceFile" accept=".zip,application/zip" required></div><div class="field"><label>Ghi chú</label><input name="notes" maxlength="1000" placeholder="Phiên bản mã nguồn / thông tin build…"></div><button class="secondary" type="submit">⬆ Lưu source ZIP riêng tư</button></form></section>'
+      ? '<section class="card source-archive-panel"><div class="section-head"><h3> Source ZIP riêng tư</h3><span class="status ' + (sourceArchive.filename ? 'completed' : 'pending') + '">' + (sourceArchive.filename ? 'Đã lưu' : 'Chưa có source') + '</span></div>' +
+        (sourceArchive.filename ? '<div class="record-top"><div><b>' + escapeHtml(sourceArchive.filename) + '</b><small>Chỉ Admin · ' + escapeHtml(sourceArchive.uploadedAt || '') + '</small></div><span>' + sizeLabel(sourceArchive.sizeBytes) + '</span></div><div class="list-row"><span>SHA-256</span><code>' + escapeHtml(sourceArchive.sha256 || '—') + '</code></div><button type="button" class="secondary" data-store-source-download="' + escapeHtml(selected.id) + '"> Tải source ZIP riêng tư</button>' : '<p class="muted small">Source ZIP được lưu riêng, không hiển thị công khai và không tự giải nén/thực thi.</p>') +
+        '<form class="card form" id="store-source-upload-form" data-product-id="' + escapeHtml(selected.id) + '"><div class="field"><label>Source archive (ZIP, tối đa 100 MB)</label><input type="file" name="sourceFile" accept=".zip,application/zip" required></div><div class="field"><label>Ghi chú</label><input name="notes" maxlength="1000" placeholder="Phiên bản mã nguồn / thông tin build…"></div><button class="secondary" type="submit"> Lưu source ZIP riêng tư</button></form></section>'
       : '';
-    return '<div class="app-banner"><div><b>🚀 HENDY APP STORE · RELEASE STUDIO</b><small>Quản lý binary đa nền tảng, phiên bản, checksum và công khai có kiểm duyệt.</small></div><span class="banner-icon">📲</span></div>' +
+    return '<div class="app-banner"><div><b> HENDY APP STORE · RELEASE STUDIO</b><small>Quản lý binary đa nền tảng, phiên bản, checksum và công khai có kiểm duyệt.</small></div><span class="banner-icon"></span></div>' +
       '<div class="card form"><div class="field"><label>Sản phẩm hiện tại</label><select data-store-release-product-select>' + (options || '<option value="">Chưa có sản phẩm</option>') + '</select></div>' + platformSelector + '</div>' +
       '<div class="grid-2"><div><div class="section-head"><h3>Gói phát hành / ' + escapeHtml(platformLabel[selectedPlatform]) + '</h3></div>' + currentRelease + '</div>' +
       '<div><div class="section-head"><h3>＋ Upload binary mới</h3></div>' +
@@ -926,7 +942,7 @@
         '' +
         '<div class="two-col"><div class="field"><label>Package ID / Bundle ID</label><input name="packageId" placeholder="com.example.app"></div><div class="field"><label>Kiến trúc CPU</label><select name="architecture"><option value="universal">Universal</option><option value="x64">x64</option><option value="arm64">ARM64</option><option value="arm64-v8a">ARM64-v8a</option></select></div></div>' +
         '<div class="field"><label>Ghi chú cài đặt</label><textarea name="installNotes" rows="2"></textarea></div>' +
-        '<button class="primary" type="submit"' + (ready ? '' : ' disabled') + '>⬆ Upload binary</button></form>' : empty('Chọn sản phẩm trước','Cần có hồ sơ sản phẩm trước khi upload binary.')) +
+        '<button class="primary" type="submit"' + (ready ? '' : ' disabled') + '> Upload binary</button></form>' : empty('Chọn sản phẩm trước','Cần có hồ sơ sản phẩm trước khi upload binary.')) +
       '</div></div>' + checklistPanel + historyPanel + sourceArchivePanel + ciMonitor;
   }
 
@@ -936,7 +952,7 @@
     const summary = data.summary || {};
     const services = data.services || [];
     const statusTag = ready => '<span class="status ' + (ready ? 'completed' : 'pending') + '">' + (ready ? 'Sẵn sàng' : 'Đang khóa') + '</span>';
-    return '<div class="app-banner"><div><b>🧭 HENDY · SERVICE READINESS</b><small>Rà soát quyền nguồn, dữ liệu sản phẩm và kết nối bên ngoài.</small></div><span class="banner-icon">🧭</span></div>' +
+    return '<div class="app-banner"><div><b> HENDY · SERVICE READINESS</b><small>Rà soát quyền nguồn, dữ liệu sản phẩm và kết nối bên ngoài.</small></div><span class="banner-icon"></span></div>' +
       '<div class="stat-grid"><div class="stat"><small>Dịch vụ sẵn sàng</small><b>' + Number(summary.readyServices || 0) + '/' + Number(summary.serviceCount || 0) + '</b></div>' +
       '<div class="stat"><small>Dịch vụ đang khóa</small><b>' + Number(summary.lockedServices || 0) + '</b></div>' +
       '<div class="stat"><small>Sản phẩm đủ hồ sơ</small><b>' + Number(summary.readyProducts || 0) + '</b></div>' +
@@ -983,7 +999,7 @@
         '<button class="secondary" type="submit"' + (schemaReady ? '' : ' disabled') + '>Lưu trạng thái dịch vụ</button>' +
       '</form>'
     ).join('') : empty('Chưa có danh mục dịch vụ','Danh mục dịch vụ sẽ xuất hiện khi API Registry sẵn sàng.');
-    return '<div class="app-banner"><div><b>🔌 HENDY · PROVIDER & SERVICE REGISTRY</b><small>Quản lý nhà cung cấp, adapter và chế độ bảo trì tập trung.</small></div><span class="banner-icon">🔌</span></div>' +
+    return '<div class="app-banner"><div><b> HENDY · PROVIDER & SERVICE REGISTRY</b><small>Quản lý nhà cung cấp, adapter và chế độ bảo trì tập trung.</small></div><span class="banner-icon"></span></div>' +
       schemaNotice + providerForm +
       '<div class="section-head"><h3>Nhà cung cấp đã đăng ký</h3><span>' + providers.length + ' cấu hình</span></div>' +
       (providers.length ? providers.map(p =>
@@ -1028,9 +1044,9 @@
       const date = new Date(bot.until);
       untilValue = Number.isNaN(date.getTime()) ? '' : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16);
     }
-    return '<div class="app-banner"><div><b>🛠️ BẢO TRÌ & NÂNG CẤP BOT</b><small>Tạm dừng tương tác thành viên; Admin vẫn được phép quản trị.</small></div><span class="banner-icon">🛰️</span></div>' +
+    return '<div class="app-banner"><div><b> BẢO TRÌ & NÂNG CẤP BOT</b><small>Tạm dừng tương tác thành viên; Admin vẫn được phép quản trị.</small></div><span class="banner-icon"></span></div>' +
       '<form class="card form" id="admin-operations-form" data-bot-key="primary">' +
-      '<div class="record-top"><div><b>🤖 HENDY BOT DUY NHẤT</b><small>' + (bot.active ? 'Bot đang áp dụng chế độ giới hạn dịch vụ.' : 'Bot đang hoạt động bình thường.') + '</small></div>' +
+      '<div class="record-top"><div><b> HENDY BOT DUY NHẤT</b><small>' + (bot.active ? 'Bot đang áp dụng chế độ giới hạn dịch vụ.' : 'Bot đang hoạt động bình thường.') + '</small></div>' +
       '<span class="status ' + (bot.active ? 'pending' : 'completed') + '">' + (bot.active ? (bot.mode === 'upgrade' ? 'Đang nâng cấp' : 'Đang bảo trì') : 'Hoạt động') + '</span></div>' +
       '<div class="field"><label>Chế độ vận hành</label><select name="mode"><option value="off"' + (bot.mode === 'off' ? ' selected' : '') + '>Hoạt động bình thường</option><option value="maintenance"' + (bot.mode === 'maintenance' ? ' selected' : '') + '>Bảo trì</option><option value="upgrade"' + (bot.mode === 'upgrade' ? ' selected' : '') + '>Đang nâng cấp</option></select></div>' +
       '<div class="field"><label>Thông báo gửi thành viên</label><textarea name="message" maxlength="1000">' + escapeHtml(bot.message || '') + '</textarea></div>' +
@@ -1040,7 +1056,7 @@
 
   function adminProxy() {
     const d = state.adminData.proxy || {}, logs = d.recentLogs || [];
-    return '<div class="app-banner"><div><b>🌐 HOMEProxy · QUẢN LÝ TÍCH HỢP PROXY</b><small>Key Xoay riêng của thành viên được mã hóa AES-256-GCM ở backend.</small></div><span class="banner-icon">🔐</span></div>' +
+    return '<div class="app-banner"><div><b> HOMEProxy · QUẢN LÝ TÍCH HỢP PROXY</b><small>Key Xoay riêng của thành viên được mã hóa AES-256-GCM ở backend.</small></div><span class="banner-icon"></span></div>' +
       '<div class="stat-grid"><div class="stat"><small>Thành viên đã kết nối</small><b>' + Number(d.connectedMembers || 0) + '</b></div><div class="stat"><small>Lượt gọi hôm nay</small><b>' + Number(d.requestsToday || 0) + '</b></div><div class="stat"><small>Thành công</small><b>' + Number(d.successToday || 0) + '</b></div><div class="stat"><small>Thất bại</small><b>' + Number(d.failedToday || 0) + '</b></div></div>' +
       '<form class="card form" id="admin-proxy-form"><b>Cấu hình nhà cung cấp</b>' +
       '<div class="list-row"><span>Khóa mã hóa AES-256-GCM</span><span class="status ' + (d.encryptionConfigured ? 'completed' : 'pending') + '">' + (d.encryptionConfigured ? 'Đã cấu hình' : 'Thiếu Environment') + '</span></div>' +
@@ -1080,30 +1096,30 @@
               '<button class="success" type="submit">Hoàn tất và thu phí</button></form>' : '<div class="notice warn">Yêu cầu đã được đánh dấu thất bại; không phát sinh thu phí.</div>')) +
         '</article>';
     });
-    return '<div class="app-banner"><div><b>📡 CODE TELEGRAM · HENDY</b><small>Đọc bài chữ và video trong các kênh đã xác minh quyền Bot.</small></div><span class="banner-icon">📡</span></div>' +
+    return '<div class="app-banner"><div><b> CODE TELEGRAM · HENDY</b><small>Đọc bài chữ và video trong các kênh đã xác minh quyền Bot.</small></div><span class="banner-icon"></span></div>' +
       '<div class="stat-grid"><div class="stat"><small>Kênh theo dõi</small><b>' + Number(stats.activeSources || 0) + '/' + Number(stats.sources || 0) + '</b></div>' +
       '<div class="stat"><small>Bài chờ xử lý</small><b>' + Number(stats.queuedPosts || 0) + '</b></div>' +
       '<div class="stat"><small>Mã chờ duyệt</small><b>' + Number(stats.pendingCodes || 0) + '</b></div>' +
       '<div class="stat"><small>Mã đang phát hành</small><b>' + Number(stats.activeCodes || 0) + '</b></div></div>' +
-      '<form class="card form" id="admin-code-telegram-source-form"><b>➕ Kết nối kênh Telegram</b>' +
+      '<form class="card form" id="admin-code-telegram-source-form"><b> Kết nối kênh Telegram</b>' +
       '<div class="two-col"><div class="field"><label>@username hoặc Channel ID</label><input name="chat" placeholder="@kenh_code hoặc -100..." required></div>' +
       '<div class="field"><label>Tên hiển thị</label><input name="title" placeholder="Tên kênh"></div></div>' +
       '<div class="field"><label>Chế độ xuất bản mã chữ</label><select name="autoPublish"><option value="false" selected>Chờ Admin duyệt từng mã</option><option value="true">Tự xuất bản mã trích từ tin chữ</option></select></div>' +
       '<button class="primary" type="submit">Xác minh và kết nối kênh</button></form>' +
-      '<div class="section-head"><h3>📣 Kênh nguồn đã kết nối</h3><span>' + sources.length + ' kênh</span></div>' +
+      '<div class="section-head"><h3> Kênh nguồn đã kết nối</h3><span>' + sources.length + ' kênh</span></div>' +
       (sources.length ? sources.map(item =>
         '<article class="record"><div class="record-top"><div><b>' + escapeHtml(item.title || item.chat_id) + '</b><small>' + escapeHtml(item.username ? '@' + item.username : item.chat_id) + '</small></div>' +
         '<span class="status ' + (item.is_active ? 'completed' : 'pending') + '">' + (item.is_active ? 'Đang theo dõi' : 'Tạm dừng') + '</span></div>' +
         '<div class="two-col"><button type="button" class="tiny-btn" data-code-source-setting="active" data-id="' + Number(item.id) + '" data-next="' + (!item.is_active) + '">' + (item.is_active ? 'Tạm dừng' : 'Bật theo dõi') + '</button>' +
         '<button type="button" class="tiny-btn" data-code-source-setting="auto" data-id="' + Number(item.id) + '" data-next="' + (!item.auto_publish) + '">' + (item.auto_publish ? 'Tắt tự xuất bản' : 'Bật tự xuất bản') + '</button></div></article>'
       ).join('') : empty('Chưa có kênh nguồn','Kết nối kênh sau khi thêm Bot làm quản trị viên.')) +
-      '<div class="section-head"><h3>🎟️ Kho mã cần duyệt</h3><span>' + codes.length + ' mã</span></div>' +
+      '<div class="section-head"><h3> Kho mã cần duyệt</h3><span>' + codes.length + ' mã</span></div>' +
       (codes.length ? codes.map(item =>
         '<article class="record"><div class="record-top"><div><b><code>' + escapeHtml(item.code_value) + '</code></b><small>' + escapeHtml(item.source_title || '') + '</small></div>' +
         '<span class="status ' + (item.status === 'active' ? 'completed' : 'pending') + '">' + escapeHtml(item.status) + '</span></div>' +
-        '<div class="two-col"><button type="button" class="tiny-btn" data-code-status="active" data-id="' + Number(item.id) + '">✅ Duyệt mã</button><button type="button" class="danger" data-code-status="rejected" data-id="' + Number(item.id) + '">Từ chối</button></div></article>'
+        '<div class="two-col"><button type="button" class="tiny-btn" data-code-status="active" data-id="' + Number(item.id) + '"> Duyệt mã</button><button type="button" class="danger" data-code-status="rejected" data-id="' + Number(item.id) + '">Từ chối</button></div></article>'
       ).join('') : empty('Chưa có mã được trích xuất','Mã mới sẽ hiển thị tại đây.')) +
-      '<div class="section-head"><h3>👤 Yêu cầu tài khoản Code Telegram</h3><span>' + requests.length + ' yêu cầu</span></div>' +
+      '<div class="section-head"><h3> Yêu cầu tài khoản Code Telegram</h3><span>' + requests.length + ' yêu cầu</span></div>' +
       (accountRequests.length ? accountRequests.join('') : empty('Chưa có yêu cầu tài khoản','Yêu cầu từ thành viên sẽ hiển thị tại đây.'));
   }
 
@@ -1120,9 +1136,9 @@
   /* 06. HỆ THỐNG & CẤU HÌNH */
   function adminRuntime() {
     const data = state.adminData.runtime || {};
-    return '<div class="app-banner"><div><b>🛰️ TRẠNG THÁI HỆ THỐNG</b><small>Kiểm tra cấu hình bot. Secret không được hiển thị.</small></div><span class="banner-icon">🛰️</span></div>' +
+    return '<div class="app-banner"><div><b> TRẠNG THÁI HỆ THỐNG</b><small>Kiểm tra cấu hình bot. Secret không được hiển thị.</small></div><span class="banner-icon"></span></div>' +
       '<div class="card"><div class="section-head"><h3>Telegram Bot</h3><span>' + escapeHtml(data.timestamp || '') + '</span></div>' +
-      (data.bots || []).map(bot => '<div class="list-row"><div><b>' + (bot.key === 'primary' ? '🤖 Bot chính' : '🧪 Bot thử nghiệm') + '</b><small>' + (bot.configured ? 'Token đã cấu hình trong máy chủ' : 'Chưa cấu hình token') + '</small></div><span class="status ' + (bot.configured ? 'completed' : 'pending') + '">' + (bot.configured ? 'Đã cấu hình' : 'Đang tắt') + '</span></div>').join('') + '</div>';
+      (data.bots || []).map(bot => '<div class="list-row"><div><b>' + (bot.key === 'primary' ? ' Bot chính' : ' Bot thử nghiệm') + '</b><small>' + (bot.configured ? 'Token đã cấu hình trong máy chủ' : 'Chưa cấu hình token') + '</small></div><span class="status ' + (bot.configured ? 'completed' : 'pending') + '">' + (bot.configured ? 'Đã cấu hình' : 'Đang tắt') + '</span></div>').join('') + '</div>';
   }
 
   function adminSourceControl() {
@@ -1151,7 +1167,7 @@
         (editor.showDiff && activeDraft ? '<div class="source-diff"><div><b class="small muted">Bản gốc</b><pre>' + escapeHtml(active.content || '') + '</pre></div><div><b class="small muted">Bản đang staging</b><pre>' + escapeHtml(activeDraft.content || '') + '</pre></div></div>' : '') + '</div>'
       : '<div class="source-panel source-empty">Chọn một tệp ở danh sách bên trái để chỉnh sửa mã nguồn.</div>';
 
-    return '<div class="app-banner"><div><b>🧑‍💻 HENDY · SOURCE CODE CONTROL</b><small>Duyệt và chỉnh sửa mã nguồn trực tiếp từ Control Center.</small></div><span class="banner-icon">⌘</span></div>' +
+    return '<div class="app-banner"><div><b>‍ HENDY · SOURCE CODE CONTROL</b><small>Duyệt và chỉnh sửa mã nguồn trực tiếp từ Control Center.</small></div><span class="banner-icon">⌘</span></div>' +
       '<div class="stat-grid"><div class="stat"><small>Repository</small><b style="font-size:13px">' + escapeHtml(status.repository || 'hendydichvumang') + '</b></div>' +
       '<div class="stat"><small>Nhánh gốc</small><b>' + escapeHtml(status.baseBranch || 'main') + '</b></div>' +
       '<div class="stat"><small>Tệp có thể duyệt</small><b>' + Number(tree.count || 0) + '</b></div>' +
@@ -1168,7 +1184,7 @@
   function adminSettings() {
     const s = state.adminData.settings || {};
     const field = (key, label, type) => '<div class="field"><label>' + label + '</label><input name="' + key + '" type="' + (type || 'text') + '" value="' + escapeHtml(s[key] || '') + '"></div>';
-    return '<form id="admin-settings-form" class="card form"><b>⚙️ Cấu hình hiển thị và nghiệp vụ</b>' +
+    return '<form id="admin-settings-form" class="card form"><b> Cấu hình hiển thị và nghiệp vụ</b>' +
       field('homepage_title','Tên thương hiệu') +
       '<div class="field"><label>Thông báo trang chủ</label><textarea name="announcement">' + escapeHtml(s.announcement || '') + '</textarea></div>' +
       '<div class="two-col">' + field('website_url','Website chính thức (HTTPS)','url') + field('primary_bot_url','Liên kết Telegram Bot công khai (HTTPS)','url') + '</div>' +
@@ -1182,7 +1198,7 @@
 
   function adminAudit() {
     const rows = state.adminData.audit || [];
-    return '<div class="app-banner"><div><b>📋 NHẬT KÝ QUẢN TRỊ</b><small>Lịch sử hành động quản trị lưu trong PostgreSQL.</small></div><span class="banner-icon">🔎</span></div>' +
+    return '<div class="app-banner"><div><b> NHẬT KÝ QUẢN TRỊ</b><small>Lịch sử hành động quản trị lưu trong PostgreSQL.</small></div><span class="banner-icon"></span></div>' +
       '<div class="card">' + (rows.length ? rows.map(item => '<div class="audit-event"><span class="audit-dot"></span><div><b>' + escapeHtml(item.action) + ' · ' + escapeHtml(item.target || '—') + '</b><small>Admin ID: ' + escapeHtml(item.admin_user_id) + ' · ' + escapeHtml(new Date(item.created_at).toLocaleString('vi-VN')) + '</small></div></div>').join('') : empty('Chưa có nhật ký','Các thao tác quản trị sẽ được ghi nhận tại đây.')) + '</div>';
   }
 
@@ -1207,10 +1223,10 @@
     const overviewHeader = state.adminTab === 'overview'
       ? '<div class="admin-heading"><div><h2>HENDY · TỔNG QUAN VẬN HÀNH</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="status completed">Đã xác thực</span></div>' +
         '<div class="admin-shortcuts">' +
-          '<button class="admin-shortcut" type="button" data-admin-tab="payments"><span>💳</span> Duyệt nạp tiền</button>' +
-          '<button class="admin-shortcut" type="button" data-admin-tab="orders"><span>🧾</span> Xử lý đơn hàng</button>' +
-          '<button class="admin-shortcut" type="button" data-admin-tab="tickets"><span>🎧</span> Ticket CSKH</button>' +
-          '<button class="admin-shortcut" type="button" data-admin-tab="users"><span>👥</span> Thành viên</button>' +
+          '<button class="admin-shortcut" type="button" data-admin-tab="payments"><span></span> Duyệt nạp tiền</button>' +
+          '<button class="admin-shortcut" type="button" data-admin-tab="orders"><span></span> Xử lý đơn hàng</button>' +
+          '<button class="admin-shortcut" type="button" data-admin-tab="tickets"><span></span> Ticket CSKH</button>' +
+          '<button class="admin-shortcut" type="button" data-admin-tab="users"><span></span> Thành viên</button>' +
         '</div>'
       : '';
     return '<section class="admin-tab-view" data-admin-view="' + escapeHtml(state.adminTab) +
@@ -1539,7 +1555,7 @@
     try {
       if (form.id === 'admin-user-search') {
         state.adminData.users = (await api('/api/admin/users?search=' + encodeURIComponent(data.search || ''))).users || [];
-        $('app').innerHTML = '<div class="admin-heading"><div><h2>🛡️ HENDY CONTROL CENTER</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="vip-pill">ADMIN VERIFIED</span></div>' + adminUsers();
+        $('app').innerHTML = '<div class="admin-heading"><div><h2> HENDY CONTROL CENTER</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="vip-pill">ADMIN VERIFIED</span></div>' + adminUsers();
       } else if (form.dataset.userAccessForm) {
         data.isBlocked = Boolean(form.querySelector('[name="isBlocked"]')?.checked);
         if (data.isBlocked && !String(data.reason || '').trim()) throw new Error('Cần nhập lý do khi khóa tài khoản.');

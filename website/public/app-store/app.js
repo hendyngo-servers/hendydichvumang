@@ -5,9 +5,9 @@
   const policy = window.HENDY_RELEASE_POLICY;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const platformNames = { windows:'Windows', android:'Android', ios:'iOS / iPadOS', macos:'macOS', linux:'Linux', web:'Web' };
+  const platformNames = { windows:'Windows', android:'Android', macos:'macOS', linux:'Linux', web:'Web' };
   const categoryNames = { tools:'Công cụ', codes:'Code', vip:'VIP', minigame:'Mini Game', otp:'OTP', proxy:'Proxy' };
-  const platformSymbols = { windows:'⊞', android:'◈', ios:'●', macos:'●', linux:'⌘', web:'◎' };
+  const platformSymbols = { windows:'⊞', android:'◈', macos:'⌘', linux:'⌘', web:'◎' };
   const state = { releases:[], platform:'all', category:'all', previousFocus:null, activeRelease:null };
 
   function byId(id) { return document.getElementById(id); }
@@ -24,7 +24,7 @@
     const ua = String(navigator.userAgent || '').toLowerCase();
     const platform = String(navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
     if (/android/.test(ua)) return 'android';
-    if (/iphone|ipad|ipod/.test(ua) || (/mac/.test(platform) && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/iphone|ipad|ipod/.test(ua)) return 'web';
     if (/windows/.test(platform) || /windows/.test(ua)) return 'windows';
     if (/mac/.test(platform) || /macintosh/.test(ua)) return 'macos';
     if (/linux/.test(platform) || /linux/.test(ua)) return 'linux';
@@ -201,26 +201,9 @@
     const actions = document.createElement('div');
     actions.className = 'detail-actions';
     const downloadUrl = policy.safeHttps(item.downloadUrl);
-    const storeUrl = policy.safeStoreListing(item.storeListingUrl);
     const platform = String(item.platform || '').toLowerCase();
 
-    if (platform === 'ios') {
-      if (storeUrl) actions.append(makeLink('Mở App Store / TestFlight ↗',storeUrl,'store-action'));
-      if (item.otaAvailable === true && policy.safeHttps(item.manifestUrl)) {
-        const ota = document.createElement('a');
-        ota.className = 'primary-action';
-        ota.href = 'itms-services://?action=download-manifest&url=' + encodeURIComponent(policy.safeHttps(item.manifestUrl));
-        ota.textContent = 'Cài đặt iOS qua OTA';
-        actions.append(ota);
-      }
-      if (downloadUrl) actions.append(makeLink('Tải tệp IPA (nếu thiết bị được cấp quyền)',downloadUrl,'secondary-action'));
-      if (!storeUrl && !(item.otaAvailable === true && policy.safeHttps(item.manifestUrl)) && !downloadUrl) {
-        const unavailable = document.createElement('span');
-        unavailable.className = 'card-version';
-        unavailable.textContent = 'Chưa có kênh phân phối iOS hợp lệ.';
-        actions.append(unavailable);
-      }
-    } else if (downloadUrl && policy.validRelease(item)) {
+    if (downloadUrl && policy.validRelease(item)) {
       const extension = policy.fileExtension(item.filename);
       const label = platform === 'android' ? 'Tải APK cho Android' :
         platform === 'windows' && extension === 'zip' ? 'Tải gói portable Windows (ZIP)' :
@@ -254,12 +237,6 @@
           'Mở tệp trong thư mục Downloads và đọc tên nhà phát hành trong hộp thoại xác nhận.',
           'Làm theo trình cài đặt; chỉ xác nhận UAC nếu bạn tin cậy nguồn phát hành.'
         ],'MSIX cần chữ ký được Windows tin cậy. Kiểm tra Properties → Digital Signatures khi có chữ ký; tên hiển thị trong metadata không tự chứng minh tệp đã được ký.');
-    } else if (platform === 'ios') {
-      appendSteps(parent,'Cách cài đặt iPhone / iPad',[
-        'Ưu tiên nút mở App Store hoặc TestFlight nếu nhà phát hành cung cấp.',
-        'Với OTA, thiết bị phải phù hợp với provisioning profile và chính sách phân phối của ứng dụng.',
-        'Nếu chỉ có IPA, hãy dùng đúng kênh phân phối do nhà phát hành cấp; không thể cài IPA tùy ý trên mọi iPhone.'
-      ],'IPA không phải tệp cài trực tiếp phổ thông. Ad Hoc cần đăng ký thiết bị; Enterprise cần cấu hình phân phối hợp lệ. Không tin cậy hồ sơ doanh nghiệp không rõ nguồn.');
     } else if (platform === 'macos') {
       appendSteps(parent,'Cách cài đặt macOS',[
         'Tải DMG hoặc PKG, mở tệp và làm theo hướng dẫn.',
@@ -348,10 +325,16 @@
       publisher.textContent = 'Nhà phát hành khai báo: ' + escapeText(item.publisherName);
       content.append(publisher);
     }
+    if (item.minimumOs) {
+      const requirement = document.createElement('p');
+      requirement.className = 'detail-copy';
+      requirement.textContent = 'Yêu cầu hệ điều hành tối thiểu: ' + escapeText(item.minimumOs);
+      content.append(requirement);
+    }
     if (item.packageId) {
       const packageLine = document.createElement('p');
       packageLine.className = 'detail-copy';
-      packageLine.textContent = (item.platform === 'ios' ? 'Bundle ID: ' : 'Package ID: ') + escapeText(item.packageId);
+      packageLine.textContent = 'Package ID: ' + escapeText(item.packageId);
       content.append(packageLine);
     }
     if (item.releaseNotes) {
@@ -421,7 +404,7 @@
     setApiStatus('Đang kết nối kho', 'pending');
     try {
       const payload = await storeApi.listReleases();
-      state.releases = payload.releases.filter(policy.validRelease);
+      state.releases = payload.releases.filter(policy.validRelease).filter(item => item.platform !== 'ios');
       setApiStatus('API đã kết nối', 'online');
       renderCatalog();
     } catch (error) {

@@ -1145,7 +1145,7 @@
       animateAdminIcons(document);
       syncSidebarMenuState();
     } catch (error) {
-      $('app').innerHTML = '<div class="notice warn">' + escapeHtml(error.message) + '</div>';
+      showStartupFailure(error);
     }
   }
 
@@ -1313,27 +1313,6 @@
       } catch (error) { toast(error.message); }
       return;
     }
-    const providerCheck = event.target.closest('[data-provider-check]');
-    if (providerCheck) {
-      const id = Number(providerCheck.dataset.providerCheck);
-      try {
-        const result = await api('/api/admin/provider-registry/providers/' + id + '/check', 'POST', {});
-        toast(result.message || 'Đã kiểm tra cấu hình Environment.');
-        await renderPage();
-      } catch (error) { toast(error.message); }
-      return;
-    }
-    const providerDelete = event.target.closest('[data-provider-delete]');
-    if (providerDelete) {
-      const id = Number(providerDelete.dataset.providerDelete);
-      if (!window.confirm('Xóa cấu hình nhà cung cấp #' + id + ' khỏi Registry? Không xóa Environment hoặc dữ liệu giao dịch.')) return;
-      try {
-        const result = await api('/api/admin/provider-registry/providers/' + id, 'DELETE', {});
-        toast(result.message || 'Đã xóa cấu hình nhà cung cấp.');
-        await renderPage();
-      } catch (error) { toast(error.message); }
-      return;
-    }
     const providerCancel = event.target.closest('[data-provider-edit-cancel]');
     if (providerCancel) { state.adminData.editingProvider = null; await renderPage(); return; }
     const providerToggle = event.target.closest('[data-provider-toggle]');
@@ -1450,12 +1429,6 @@
         await api('/api/admin/provider-registry/services/' + encodeURIComponent(form.dataset.registryServiceForm), 'PATCH', data);
         toast('Đã cập nhật trạng thái dịch vụ.');
         await renderPage();
-      } else if (form.dataset.registryServiceForm) {
-        data.enabled = Boolean(form.querySelector('[name="enabled"]')?.checked);
-        data.maintenanceMode = Boolean(form.querySelector('[name="maintenanceMode"]')?.checked);
-        await api('/api/admin/provider-registry/services/' + encodeURIComponent(form.dataset.registryServiceForm), 'PATCH', data);
-        toast('Đã cập nhật trạng thái dịch vụ.');
-        await renderPage();
       } else if (form.dataset.codeAccountSuccess) {
         data.status = 'completed';
         data.chargeAmount = Number(data.chargeAmount);
@@ -1493,6 +1466,26 @@
   });
 
   $('menu-button')?.addEventListener('click', () => document.body.classList.toggle('sidebar-open'));
+
+  function showStartupFailure(error) {
+    const timeout = error && error.code === 'timeout';
+    const message = error && error.message ? error.message : 'Không thể khởi tạo Admin.';
+    $('app').innerHTML = '<section class="card startup-failure"><div class="section-head"><h3>Chưa kết nối được máy chủ quản trị</h3><span class="status pending">' + (timeout ? 'Quá thời gian phản hồi' : 'Kết nối bị gián đoạn') + '</span></div>' +
+      '<p class="muted">' + escapeHtml(message) + '</p><p class="small muted">Kiểm tra trạng thái máy chủ và mạng. Dữ liệu quản trị chưa được thay đổi; nhấn thử lại để khởi tạo phiên mới.</p>' +
+      '<button type="button" class="primary" id="admin-retry-start">↻ Thử kết nối lại</button></section>';
+    $('admin-retry-start')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.classList.add('is-loading');
+      button.disabled = true;
+      button.textContent = 'Đang kết nối…';
+      await start();
+      if (button.isConnected) {
+        button.classList.remove('is-loading');
+        button.disabled = false;
+        button.textContent = '↻ Thử kết nối lại';
+      }
+    });
+  }
 
   async function start() {
     try {

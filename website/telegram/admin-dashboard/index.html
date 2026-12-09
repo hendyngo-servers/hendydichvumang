@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="hendy-build" content="2026.12.09.3">
+  <meta name="hendy-build" content="2026.12.09.4">
   <meta name="theme-color" content="#f4f6fb">
   <meta name="description" content="HENDY Commerce Workspace — không gian vận hành sản phẩm, ứng dụng và dịch vụ số.">
   <title>HENDY ADMIN · CONTROL CENTER</title>
@@ -322,10 +322,30 @@
     .admin-heading{background:#fff!important;border-color:#e5eaf2!important}
     .admin-shortcut{background:#fff!important;border-color:#e5eaf2!important;color:#34435e!important}
     .source-editor-grid>*{min-width:0}
+    /* 2026.12.09.4 — separated Admin tabs */
+    body.admin-view-active .page-title,body.admin-view-active #page-title,body.admin-view-active #page-subtitle{display:none}
+    body.admin-view-active #app{margin-top:0}
+    .admin-tab-view,.admin-tab-content{display:grid;gap:14px;min-width:0;align-content:start}
+    .admin-tab-content>*{min-width:0}
+    .admin-tab-content .app-banner,.admin-tab-content .admin-heading,.admin-tab-content .admin-shortcuts,.admin-tab-content .stat-grid,.admin-tab-content .section-head{margin-top:0;margin-bottom:0}
+    .admin-tab-content .card,.admin-tab-content .record,.admin-tab-content .stat,.admin-tab-content .source-panel{margin-bottom:0}
+    .admin-tab-content .grid-2{gap:14px;min-width:0}
+    .admin-tab-intro{margin:0;padding:13px 16px;background:#fff;border:1px solid #e5eaf2;border-radius:12px}
+    .admin-tab-intro h2{margin:6px 0 3px;color:#182338;font-size:16px;letter-spacing:-.02em}
+    .admin-tab-intro p{margin:0;color:#6e7a90;font-size:10.5px;line-height:1.55}
+    .release-history-list{display:grid;gap:8px}
+    .release-history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 12px;border:1px solid #e5eaf2;border-radius:10px;background:#fff}
+    .release-history-item b,.release-history-item small{display:block;overflow-wrap:anywhere}
+    .release-history-item b{font-size:11px;color:#182338}
+    .release-history-item small{margin-top:4px;color:#6e7a90;font-size:9.5px}
+    .release-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .release-check{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border:1px solid #e5eaf2;border-radius:9px;background:#f8faff;color:#465875;font-size:10px}
+    .release-check strong{margin-left:auto;font-size:9px;white-space:nowrap}
+    .release-check.ready strong{color:#16815b}.release-check.missing strong{color:#a96b12}
+    @media(max-width:760px){.admin-tab-view,.admin-tab-content{gap:11px}.release-checklist{grid-template-columns:1fr}.release-history-item{grid-template-columns:1fr}.admin-tab-content .grid-2{grid-template-columns:1fr}}
   </style>
 
-  <link rel="stylesheet" href="/styles/buttons.css?v=2026.12.09.3">
-  <link rel="stylesheet" href="/styles/buttons.css?v=2026.12.09.3">
+  <link rel="stylesheet" href="/styles/buttons.css?v=2026.12.09.4">
 </head>
 <body class="hendy-admin-modern-layout">
   <aside class="sidebar" id="admin-sidebar" aria-label="Điều hướng quản trị HENDY">
@@ -492,54 +512,6 @@
       if (hasActive) group.open = true;
       group.classList.toggle('has-active', hasActive);
       group.querySelector(':scope > .nav-group-title')?.setAttribute('aria-expanded', String(group.open));
-    });
-  }
-
-  function animateAdminIcons(root = document) {
-    const animated = ['🧑‍💻','⚙️','🌐','⭐','⚡','💎','🎟️','🚀','🎁','🏆','👑','📱','💳','🧰','🎛️','🎮','🎬','🗣️'];
-    root.querySelectorAll('.menu-icon,.banner-icon,.admin-shortcut span,.stat-icon,.overview-task-icon').forEach(node => {
-      const icon = node.textContent.trim();
-      if (!animated.includes(icon)) return;
-      node.classList.add('animated-icon');
-      const iconMotion = {'⚙️':'icon-spin','🌐':'icon-spin','⭐':'icon-spin','⚡':'icon-flash','💎':'icon-flash','🎟️':'icon-flash','🚀':'icon-rocket','🎁':'icon-bounce','🏆':'icon-bounce','👑':'icon-bounce','📱':'icon-bounce','💳':'icon-swing','🧰':'icon-swing','🎛️':'icon-swing','🎮':'icon-swing','🎬':'icon-pulse','🗣️':'icon-wave','🧑‍💻':'icon-tech'};
-      node.classList.add(iconMotion[icon] || '');
-      node.dataset.icon = icon;
-    });
-    const selectors = '.app-banner b,.section-head h3,.section-head h4,.admin-heading h2,.admin-heading h1,.page-title h1,.card > b';
-    root.querySelectorAll(selectors).forEach(node => {
-      const textNode = Array.from(node.childNodes).find(child => child.nodeType === Node.TEXT_NODE && child.nodeValue.trim());
-      if (!textNode) return;
-      const raw = textNode.nodeValue;
-      const leading = raw.match(/^\\s*/)?.[0] || '';
-      const remainder = raw.slice(leading.length);
-      const icon = animated.find(candidate => remainder.startsWith(candidate));
-      if (!icon) return;
-      const span = document.createElement('span');
-      span.className = 'animated-icon';
-      const iconMotion = {'⚙️':'icon-spin','🌐':'icon-spin','⭐':'icon-spin','⚡':'icon-flash','💎':'icon-flash','🎟️':'icon-flash','🚀':'icon-rocket','🎁':'icon-bounce','🏆':'icon-bounce','👑':'icon-bounce','📱':'icon-bounce','💳':'icon-swing','🧰':'icon-swing','🎛️':'icon-swing','🎮':'icon-swing','🎬':'icon-pulse','🗣️':'icon-wave','🧑‍💻':'icon-tech'};
-      span.classList.add(iconMotion[icon] || '');
-      span.dataset.icon = icon;
-      span.textContent = icon;
-      textNode.replaceWith(document.createTextNode(leading),span,document.createTextNode(remainder.slice(icon.length)));
-    });
-  }
-
-  function installAdminButtonEffects() {
-    if (document.documentElement.dataset.adminButtonEffects === 'ready') return;
-    document.documentElement.dataset.adminButtonEffects = 'ready';
-    document.addEventListener('pointerdown', event => {
-      const button = event.target.closest('button:not(:disabled)');
-      if (!button || !document.body.classList.contains('hendy-admin-modern-layout')) return;
-      const rect = button.getBoundingClientRect();
-      const diameter = Math.max(rect.width,rect.height) * 2;
-      const ripple = document.createElement('span');
-      ripple.className = 'ripple';
-      ripple.style.width = diameter + 'px';
-      ripple.style.height = diameter + 'px';
-      ripple.style.left = (event.clientX - rect.left - diameter / 2) + 'px';
-      ripple.style.top = (event.clientY - rect.top - diameter / 2) + 'px';
-      ripple.addEventListener('animationend',() => ripple.remove(),{once:true});
-      button.appendChild(ripple);
     });
   }
 
@@ -867,8 +839,8 @@
     const storedVariants = metadata.storeReleases && typeof metadata.storeReleases === 'object' ? metadata.storeReleases : {};
     const legacyRelease = metadata.storeRelease && typeof metadata.storeRelease === 'object' ? metadata.storeRelease : {};
     const variants = Object.keys(storedVariants).length ? storedVariants : (legacyRelease.platform ? {[legacyRelease.platform]:legacyRelease} : {});
-    const allowedPlatforms = ['windows','android','ios','macos','linux','web'];
-    const platformLabel = {android:'Android',windows:'Windows',macos:'macOS',ios:'iOS',linux:'Linux',web:'Web'};
+    const allowedPlatforms = ['windows','android','macos','linux','web'];
+    const platformLabel = {android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',web:'Web'};
     const selectedPlatform = allowedPlatforms.includes(String(state.storeReleasePlatform || ''))
       ? String(state.storeReleasePlatform)
       : (allowedPlatforms.includes(String(legacyRelease.platform || '')) ? String(legacyRelease.platform) : 'windows');
@@ -900,15 +872,37 @@
         '<span class="status ' + (published ? 'completed' : 'pending') + '">' + (published ? 'Đang công khai' : 'Bản nháp') + '</span></div>' +
         '<div class="list-row"><span>Dung lượng</span><b>' + sizeLabel(release.sizeBytes) + '</b></div>' +
         '<div class="list-row"><span>SHA-256</span><code>' + escapeHtml(release.sha256 || '—') + '</code></div>' +
-        '<div class="field"><label>iOS OTA manifest URL (HTTPS)</label><input id="store-release-manifest" type="url" value="' + escapeHtml(release.manifestUrl || '') + '"></div>' +
-        '<div class="field"><label>Liên kết Store chính thức</label><input id="store-release-listing" type="url" value="' + escapeHtml(release.storeListingUrl || '') + '"></div>' +
-        (selectedPlatform === 'ios' ? '<label class="inline-check"><input type="checkbox" id="store-release-ios-ota-verified" value="true"' + (release.iosOtaVerified ? ' checked' : '') + '><span>Đã xác minh manifest và OTA iOS</span></label>' : '') +
+        '<div class="list-row"><span>Nhà phát hành</span><b>' + escapeHtml(release.publisherName || 'Chưa khai báo') + '</b></div>' +
+        '<div class="list-row"><span>Hệ điều hành tối thiểu</span><b>' + escapeHtml(release.minimumOs || 'Chưa khai báo') + '</b></div>' +
+        '<div class="field"><label>Liên kết cửa hàng chính thức (HTTPS)</label><input id="store-release-listing" type="url" value="' + escapeHtml(release.storeListingUrl || '') + '"></div>' +
+        '<div class="record-actions"><button type="button" class="tiny-btn" data-store-release-copy-sha="' + escapeHtml(release.sha256 || '') + '"' + (release.sha256 ? '' : ' disabled') + '>Sao chép SHA-256</button></div>' +
         '<div class="two-col">' +
         (published
           ? '<button type="button" class="secondary" data-store-release-publish="false" data-store-release-platform="' + selectedPlatform + '">Ẩn gói ' + escapeHtml(platformLabel[selectedPlatform]) + '</button>'
           : '<button type="button" class="primary" data-store-release-publish="true" data-store-release-platform="' + selectedPlatform + '"' + (ready ? '' : ' disabled') + '>Công khai gói ' + escapeHtml(platformLabel[selectedPlatform]) + '</button>') +
         '<button type="button" class="tiny-btn" data-store-release-save-manifest data-store-release-platform="' + selectedPlatform + '">Lưu thông tin</button></div></article>'
       : '<div class="notice">Chưa có gói cho ' + escapeHtml(platformLabel[selectedPlatform]) + '. Hãy upload binary ở khung bên cạnh.</div>';
+    const history = Array.isArray(metadata.storeReleaseHistory)
+      ? metadata.storeReleaseHistory.filter(item => item && typeof item === 'object' && item.platform !== 'ios').slice(0,10)
+      : [];
+    const historyPanel = '<section class="card"><div class="section-head"><h3>Lịch sử bản phát hành</h3><span>' + history.length + ' phiên bản gần đây</span></div>' +
+      (history.length
+        ? '<div class="release-history-list">' + history.map(item => {
+            const date = item.uploadedAt ? new Date(item.uploadedAt) : null;
+            const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleString('vi-VN') : 'Thời điểm chưa ghi nhận';
+            return '<div class="release-history-item"><div><b>' + escapeHtml(item.version || 'Bản cũ') + ' · ' + escapeHtml(platformLabel[item.platform] || item.platform || 'Nền tảng khác') + '</b><small>' + escapeHtml(dateLabel) + ' · SHA-256: ' + escapeHtml(item.sha256 || 'Chưa lưu') + '</small></div><span class="status ' + (item.published ? 'completed' : 'pending') + '">' + (item.published ? 'Đã công khai' : 'Bản lưu trữ') + '</span></div>';
+          }).join('') + '</div>'
+        : '<div class="empty">Chưa có phiên bản cũ. Lịch sử sẽ được ghi lại khi thay bản phát hành hiện tại.</div>') + '</section>';
+    const checklist = [
+      {label:'Hồ sơ sản phẩm và quyền phân phối',ready:Boolean(selected && selected.isSellable)},
+      {label:'Bộ cài và SHA-256',ready:Boolean(release.filename && /^[a-f0-9]{64}$/i.test(String(release.sha256 || '')))},
+      {label:'Tên nhà phát hành',ready:Boolean(release.publisherName)},
+      {label:'Yêu cầu hệ điều hành tối thiểu',ready:Boolean(release.minimumOs)},
+      {label:'Ảnh chụp màn hình',ready:Array.isArray(metadata.screenshots) && metadata.screenshots.length > 0}
+    ];
+    const checklistPanel = '<section class="card"><div class="section-head"><h3>Kiểm tra hồ sơ Store</h3><span>Gợi ý hoàn thiện nội dung</span></div><div class="release-checklist">' +
+      checklist.map(item => '<div class="release-check ' + (item.ready ? 'ready' : 'missing') + '"><span>' + escapeHtml(item.label) + '</span><strong>' + (item.ready ? 'Đã có' : 'Còn thiếu') + '</strong></div>').join('') +
+      '</div><p class="small muted">Danh sách này hỗ trợ rà soát trang hiển thị; điều kiện công khai thực tế vẫn do API kiểm tra và khóa theo trạng thái quyền nguồn.</p></section>';
     const sourceArchive = metadata.storeSourceArchive && typeof metadata.storeSourceArchive === 'object' ? metadata.storeSourceArchive : {};
     const sourceArchivePanel = selected
       ? '<section class="card source-archive-panel"><div class="section-head"><h3>📦 Source ZIP riêng tư</h3><span class="status ' + (sourceArchive.filename ? 'completed' : 'pending') + '">' + (sourceArchive.filename ? 'Đã lưu' : 'Chưa có source') + '</span></div>' +
@@ -920,16 +914,18 @@
       '<div class="grid-2"><div><div class="section-head"><h3>Gói phát hành / ' + escapeHtml(platformLabel[selectedPlatform]) + '</h3></div>' + currentRelease + '</div>' +
       '<div><div class="section-head"><h3>＋ Upload binary mới</h3></div>' +
       (selected ? '<form class="card form" id="store-release-upload-form" data-product-id="' + escapeHtml(selected.id) + '">' +
-        '<div class="field"><label>Nền tảng</label><select name="platform" required><option value="windows">Windows EXE / MSI / ZIP</option><option value="android">Android APK</option><option value="macos">macOS DMG / PKG</option><option value="ios">iOS IPA</option><option value="linux">Linux AppImage / DEB</option><option value="web">Web ZIP</option></select></div>' +
+        '<div class="field"><label>Nền tảng</label><select name="platform" required><option value="windows">Windows EXE / MSI / ZIP</option><option value="android">Android APK</option><option value="macos">macOS DMG / PKG</option><option value="linux">Linux AppImage / DEB</option><option value="web">Web ZIP</option></select></div>' +
         '<div class="two-col"><div class="field"><label>Phiên bản</label><input name="version" placeholder="v1.0.0" required></div><div class="field"><label>Kênh</label><select name="channel"><option value="stable">Stable</option><option value="beta">Beta</option></select></div></div>' +
         '<div class="field"><label>Tệp cài đặt (tối đa 200 MB)</label><input name="releaseFile" type="file" required></div>' +
-        '<div class="field"><label>Release notes</label><textarea name="releaseNotes" rows="3"></textarea></div>' +
-        '<div class="field"><label>iOS manifest URL (HTTPS, chỉ cho iOS)</label><input name="manifestUrl" type="url" placeholder="https://example.com/manifest.plist"></div>' +
-        '<label class="inline-check"><input type="checkbox" name="iosOtaVerified" value="true"><span>Đã xác minh cấu hình iOS OTA / manifest</span></label>' +
-        '<div class="two-col"><div class="field"><label>Package ID / Bundle ID</label><input name="packageId" placeholder="com.example.app"></div><div class="field"><label>Kiến trúc CPU</label><select name="architecture"><option value="universal">Universal</option><option value="x64">x64</option><option value="arm64">ARM64</option><option value="arm64-v8a">ARM64-v8a</option><option value="ios-arm64">iOS ARM64</option></select></div></div>' +
+        '<div class="field"><label>Release notes / changelog</label><textarea name="releaseNotes" maxlength="5000" rows="3"></textarea></div>' +
+        '<div class="two-col"><div class="field"><label>Nhà phát hành</label><input name="publisherName" maxlength="120" placeholder="Tên đơn vị phát hành"></div>' +
+        '<div class="field"><label>Hệ điều hành tối thiểu</label><input name="minimumOs" maxlength="64" placeholder="Windows 10 22H2 / Android 8+"></div></div>' +
+        '' +
+        '' +
+        '<div class="two-col"><div class="field"><label>Package ID / Bundle ID</label><input name="packageId" placeholder="com.example.app"></div><div class="field"><label>Kiến trúc CPU</label><select name="architecture"><option value="universal">Universal</option><option value="x64">x64</option><option value="arm64">ARM64</option><option value="arm64-v8a">ARM64-v8a</option></select></div></div>' +
         '<div class="field"><label>Ghi chú cài đặt</label><textarea name="installNotes" rows="2"></textarea></div>' +
         '<button class="primary" type="submit"' + (ready ? '' : ' disabled') + '>⬆ Upload binary</button></form>' : empty('Chọn sản phẩm trước','Cần có hồ sơ sản phẩm trước khi upload binary.')) +
-      '</div></div>' + sourceArchivePanel + ciMonitor;
+      '</div></div>' + checklistPanel + historyPanel + sourceArchivePanel + ciMonitor;
   }
 
   /* 03. NGUỒN & NHÀ CUNG CẤP */
@@ -1200,25 +1196,28 @@
       'code-telegram':adminCodeTelegram, 'video-jobs':adminVideoJobs, runtime:adminRuntime,
       'source-control':adminSourceControl, settings:adminSettings, audit:adminAudit
     };
-    const renderFn = views[state.adminTab] || adminOverview;
-    const body = renderFn();
+    const tabInfo = adminTabTitles[state.adminTab] || ['Quản trị',''];
+    const body = (views[state.adminTab] || adminOverview)();
     syncSidebarMenuState();
-    if (state.adminTab === 'overview') {
-      return '<div class="admin-heading"><div><h2>HENDY · TỔNG QUAN VẬN HÀNH</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="status completed">Đã xác thực</span></div>' +
+    const intro = state.adminTab === 'overview' ? '' :
+      '<header class="admin-tab-intro"><span class="status">HENDY ADMIN</span><h2>' +
+      escapeHtml(tabInfo[0]) + '</h2><p>' + escapeHtml(tabInfo[1]) + '</p></header>';
+    const overviewHeader = state.adminTab === 'overview' ? '<div class="admin-heading"><div><h2>HENDY · TỔNG QUAN VẬN HÀNH</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="status completed">Đã xác thực</span></div>' +
         '<div class="admin-shortcuts">' +
           '<button class="admin-shortcut" type="button" data-admin-tab="payments"><span>💳</span> Duyệt nạp tiền</button>' +
           '<button class="admin-shortcut" type="button" data-admin-tab="orders"><span>🧾</span> Xử lý đơn hàng</button>' +
           '<button class="admin-shortcut" type="button" data-admin-tab="tickets"><span>🎧</span> Ticket CSKH</button>' +
           '<button class="admin-shortcut" type="button" data-admin-tab="users"><span>👥</span> Thành viên</button>' +
         '</div>' + body;
-    }
-    return '<div class="admin-tab-intro"><span class="status">HENDY ADMIN</span><h2>' +
-      escapeHtml((adminTabTitles[state.adminTab] || ['Quản trị',''])[0]) +
-      '</h2><p>' + escapeHtml((adminTabTitles[state.adminTab] || ['',''])[1]) + '</p></div>' + body;
+    } : '';
+    return '<section class="admin-tab-view" data-admin-view="' + escapeHtml(state.adminTab) +
+      '" aria-label="' + escapeHtml(tabInfo[0]) + '">' + intro +
+      '<div class="admin-tab-content">' + overviewHeader + body + '</div></section>';
   }
 
   async function renderPage() {
     const meta = state.page === 'admin' ? (adminTabTitles[state.adminTab] || pageTitles.admin) : (pageTitles[state.page] || pageTitles.admin);
+    document.body.classList.toggle('admin-view-active', state.page === 'admin');
     $('page-title').textContent = meta[0];
     $('page-subtitle').textContent = meta[1];
     syncSidebarMenuState();
@@ -1229,7 +1228,6 @@
       } else {
         $('app').innerHTML = '<div class="card"><b>HENDY WORKSPACE</b><p class="small muted">Chọn mục quản trị ở thanh menu bên trái để thao tác.</p></div>';
       }
-      animateAdminIcons(document);
       syncSidebarMenuState();
     } catch (error) {
       showStartupFailure(error);
@@ -1342,24 +1340,31 @@
       }
       return;
     }
+    const copyReleaseSha = event.target.closest('[data-store-release-copy-sha]');
+    if (copyReleaseSha) {
+      const checksum = String(copyReleaseSha.dataset.storeReleaseCopySha || '').trim();
+      if (!/^[a-f0-9]{64}$/i.test(checksum)) { toast('SHA-256 chưa hợp lệ để sao chép.'); return; }
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') throw new Error('Trình duyệt chưa cấp quyền sao chép.');
+        await navigator.clipboard.writeText(checksum);
+        toast('Đã sao chép SHA-256.');
+      } catch (error) { toast(error.message || 'Không thể sao chép SHA-256.'); }
+      return;
+    }
     const releasePublish = event.target.closest('[data-store-release-publish]');
     if (releasePublish) {
       const selectedId = String(state.storeReleaseProductId || '');
       const platform = String(releasePublish.dataset.storeReleasePlatform || state.storeReleasePlatform || 'windows');
-      const manifestUrl = document.getElementById('store-release-manifest')?.value || '';
       const storeListingUrl = document.getElementById('store-release-listing')?.value || '';
-      const iosVerified = document.getElementById('store-release-ios-ota-verified')?.checked || false;
       const publish = releasePublish.dataset.storeReleasePublish === 'true';
-      if (publish && !window.confirm('Công khai bản phát hành ' + platform.toUpperCase() + '? API sẽ xác minh SHA-256, điều kiện sản phẩm và iOS OTA nếu áp dụng.')) return;
+      if (publish && !window.confirm('Công khai bản phát hành ' + platform.toUpperCase() + '? API sẽ xác minh SHA-256 và điều kiện sản phẩm.')) return;
       if (!publish && !window.confirm('Ẩn bản phát hành ' + platform.toUpperCase() + ' khỏi App Store?')) return;
       releasePublish.disabled = true;
       try {
         await api('/api/admin/products/' + encodeURIComponent(selectedId), 'PATCH', {
           storeReleasePlatform:platform,
           storeReleasePublished:publish,
-          storeReleaseManifestUrl:manifestUrl,
-          storeReleaseStoreListingUrl:storeListingUrl,
-          storeReleaseIosOtaVerified:iosVerified
+          storeReleaseStoreListingUrl:storeListingUrl
         });
         toast(publish ? 'Đã công khai bản phát hành.' : 'Đã ẩn bản phát hành.');
         await renderPage();
@@ -1374,11 +1379,9 @@
       try {
         await api('/api/admin/products/' + encodeURIComponent(selectedId), 'PATCH', {
           storeReleasePlatform:platform,
-          storeReleaseManifestUrl:document.getElementById('store-release-manifest')?.value || '',
           storeReleaseStoreListingUrl:document.getElementById('store-release-listing')?.value || '',
-          storeReleaseIosOtaVerified:Boolean(document.getElementById('store-release-ios-ota-verified')?.checked)
         });
-        toast('Đã lưu thông tin manifest và Store listing.');
+        toast('Đã lưu liên kết cửa hàng chính thức.');
         await renderPage();
       } catch (error) { toast(error.message); }
       return;
@@ -1406,7 +1409,7 @@
     const cancelEdit = event.target.closest('[data-cancel-product-edit]');
     if (cancelEdit) { state.editingProductId = null; await renderPage(); return; }
     const editProduct = event.target.closest('[data-edit-product]');
-    if (editProduct) { state.editingProductId = editProduct.dataset.editProduct; await renderPage(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if (editProduct) { state.editingProductId = editProduct.dataset.editProduct; await renderPage(); window.scrollTo({top:0,behavior:'instant'}); return; }
     const toggleProduct = event.target.closest('[data-toggle-product]');
     if (toggleProduct) {
       const nextActive = toggleProduct.dataset.active !== 'true';
@@ -1672,7 +1675,6 @@
       $('brand-name').textContent = state.boot.settings?.homepage_title || 'HENDY DIGITAL ECOSYSTEM';
       $('profile-chip').querySelector('.avatar').textContent = (state.boot.user?.name || 'H').slice(0,1).toUpperCase();
       if (state.boot.isAdmin) {
-        installAdminButtonEffects();
         $('admin-sidebar').hidden = false;
         document.body.classList.remove('auth-required');
         state.page = 'admin';

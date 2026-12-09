@@ -25,12 +25,9 @@ require dirname(__DIR__) . '/app/VipService.php';
 require dirname(__DIR__) . '/app/OperationsService.php';
 require dirname(__DIR__) . '/app/MatchmakingService.php';
 require dirname(__DIR__) . '/app/ProxyService.php';
-require dirname(__DIR__) . '/app/AiMediaService.php';
-require dirname(__DIR__) . '/app/MultiAgentService.php';
 require dirname(__DIR__) . '/app/BotService.php';
 require dirname(__DIR__) . '/app/Realtime.php';
 require dirname(__DIR__) . '/app/NeonStorage.php';
-require dirname(__DIR__) . '/app/AiCoverService.php';
 require dirname(__DIR__) . '/app/ModuleRegistry.php';
 require dirname(__DIR__) . '/app/ProductReadinessService.php';
 require dirname(__DIR__) . '/app/ServiceReadinessService.php';
@@ -402,23 +399,6 @@ try {
         ]);
     }
 
-    if ($method === 'POST' && preg_match('#^/internal/ai-cover/jobs/([0-9a-f-]{36})/notify$#i', $path, $aiCoverMatch)) {
-        $expected = trim((string) Env::get('AI_COVER_CALLBACK_SECRET', ''));
-        $received = (string) ($_SERVER['HTTP_X_HENDY_AI_COVER_SECRET'] ?? '');
-        if (strlen($expected) < 32 || !hash_equals($expected, $received)) {
-            respond(['error' => 'unauthorized'], 401);
-        }
-        $token = TelegramAuth::token('primary');
-        if ($token === '') respond(['error' => 'primary_bot_unavailable'], 503);
-        try {
-            $delivery = AiCoverService::deliverJob($aiCoverMatch[1], $received, new TelegramApi($token));
-            respond(['ok' => true, ...$delivery]);
-        } catch (Throwable $error) {
-            error_log('[ai-cover-delivery] ' . $error::class . ': ' . $error->getMessage());
-            respond(['error' => 'delivery_retry'], 502);
-        }
-    }
-
     if ($method === 'POST' && $path === '/webhook/video') {
         $secret = (string) Env::get('VIDEO_PROCESSOR_SECRET', '');
         if ($secret === '') {
@@ -508,43 +488,6 @@ try {
         }
         (new BotService($botKey))->handle($update);
         respond(['ok' => true]);
-    }
-
-    if ($method === 'POST' && preg_match('#^/internal/ai-cover/jobs/([0-9a-f-]{36})/complete$#i', $path, $aiCoverCompleteMatch)) {
-        $rawBody = (string) file_get_contents('php://input');
-        $signature = trim((string) ($_SERVER['HTTP_X_HENDY_AI_COVER_SIGNATURE'] ?? ''));
-        try {
-            $completion = AiCoverService::completeFromWorker($aiCoverCompleteMatch[1], $rawBody, $signature);
-            $token = TelegramAuth::token('primary');
-            if ($token === '') respond(['error' => 'primary_bot_unavailable'], 503);
-            $delivery = AiCoverService::deliverJob(
-                $aiCoverCompleteMatch[1],
-                trim((string) Env::get('AI_COVER_CALLBACK_SECRET', '')),
-                new TelegramApi($token)
-            );
-            respond(['ok' => true, 'job' => $completion, 'delivery' => $delivery]);
-        } catch (Throwable $error) {
-            error_log('[ai-cover-worker-callback] ' . $error::class . ': ' . $error->getMessage());
-            respond(['error' => 'callback_rejected_or_delivery_retry'], 502);
-        }
-    }
-
-    if ($method === 'POST' && $path === '/api/admin/ai-cover/voices') {
-        $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
-        if (empty($_SERVER['HTTP_AUTHORIZATION'])) {
-            foreach ($headers as $name => $value) {
-                if (strcasecmp((string) $name, 'Authorization') === 0) {
-                    $_SERVER['HTTP_AUTHORIZATION'] = (string) $value;
-                    break;
-                }
-            }
-        }
-        if (empty($_SERVER['HTTP_AUTHORIZATION']) && !empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
-            $_SERVER['HTTP_AUTHORIZATION'] = (string) $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
-        }
-        $controller = new ApiController($_GET, [], $headers);
-        $result = $controller->uploadAiCoverVoice($_POST, $_FILES);
-        respond($result['body'] ?? [], (int) ($result['status'] ?? 200));
     }
 
     if ($method === 'POST' && preg_match('#^/api/admin/products/([1-9][0-9]{0,17})/release-upload$#', $path, $releaseUploadMatch)) {

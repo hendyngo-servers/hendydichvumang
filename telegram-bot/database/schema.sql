@@ -157,6 +157,21 @@ CREATE TABLE IF NOT EXISTS support_tickets (
 ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS ticket_type TEXT NOT NULL DEFAULT 'support';
 CREATE INDEX IF NOT EXISTS idx_support_tickets_type_created ON support_tickets(ticket_type, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS orders (
+    id BIGSERIAL PRIMARY KEY,
+    order_code TEXT NOT NULL UNIQUE,
+    user_id TEXT NOT NULL,
+    product_id BIGINT REFERENCES products(id) ON DELETE SET NULL,
+    product_name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    amount NUMERIC(18, 0) NOT NULL CHECK (amount >= 0),
+    status TEXT NOT NULL DEFAULT 'pending',
+    admin_note TEXT NOT NULL DEFAULT '',
+    delivery_text TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS voucher_requests (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
@@ -479,8 +494,8 @@ CREATE TABLE IF NOT EXISTS telegram_updates (
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_category_active ON products(category, is_active);
-CREATE INDEX IF NOT EXISTS idx_orders_user_created ON orders(user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders(status, created_at DESC);
+
+
 CREATE INDEX IF NOT EXISTS idx_wallet_user_created ON wallet_ledger(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_tickets_user_created ON support_tickets(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_legacy_login_expiry ON legacy_login_tickets(expires_at);
@@ -895,21 +910,6 @@ GRANT USAGE, SELECT ON SEQUENCE matchmaking_matches_id_seq, matchmaking_queue_id
     matchmaking_results_id_seq TO hendy_bot_app;
 CREATE INDEX IF NOT EXISTS idx_products_provider_readiness
     ON products(category, is_active, source_permission_status, supplier_access_status, fulfillment_mode);
-
-CREATE TABLE IF NOT EXISTS orders (
-    id BIGSERIAL PRIMARY KEY,
-    order_code TEXT NOT NULL UNIQUE,
-    user_id TEXT NOT NULL,
-    product_id BIGINT REFERENCES products(id) ON DELETE SET NULL,
-    product_name TEXT NOT NULL,
-    category TEXT NOT NULL,
-    amount NUMERIC(18, 0) NOT NULL CHECK (amount >= 0),
-    status TEXT NOT NULL DEFAULT 'pending',
-    admin_note TEXT NOT NULL DEFAULT '',
-    delivery_text TEXT NOT NULL DEFAULT '',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
 
 CREATE TABLE IF NOT EXISTS wallet_ledger (
     id BIGSERIAL PRIMARY KEY,

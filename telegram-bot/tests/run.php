@@ -127,7 +127,7 @@ $invalidEnvRejected = false;
 try { ProductReadinessService::validateEnvKey('real-secret-value'); } catch (RuntimeException) { $invalidEnvRejected = true; }
 $assert($invalidEnvRejected, 'credential field rejects an actual secret value');
 
-$assert(count(ProviderRegistryService::serviceKeys()) >= 20, 'Provider Registry chứa danh mục quản lý cho toàn bộ nhóm dịch vụ HENDY');
+$assert(count(ProviderRegistryService::serviceKeys()) >= 18 && !in_array('ai_music', ProviderRegistryService::serviceKeys(), true) && !in_array('ai_cover', ProviderRegistryService::serviceKeys(), true), 'Provider Registry chứa toàn bộ dịch vụ đang duy trì và không đăng ký lại dịch vụ AI đã gỡ');
 $assert(in_array('custom_api_pending', ProviderRegistryService::adapterKeys(), true), 'API tùy chỉnh không có adapter được giữ ở trạng thái chưa hỗ trợ');
 $validProvider = ProviderRegistryService::validateProviderInput([
     'serviceKey' => 'otp',

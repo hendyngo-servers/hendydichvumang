@@ -34,9 +34,6 @@ final class ProviderRegistryService
         'vouchers' => ['label' => 'Voucher 72H', 'group' => 'Thành viên', 'description' => 'Tiếp nhận, duyệt và ghi nhận yêu cầu voucher.', 'adminTab' => 'vouchers', 'paths' => ['/api/vouchers']],
         'giftcodes' => ['label' => 'Giftcode', 'group' => 'Thành viên', 'description' => 'Tạo, bật/tắt và đổi mã quà tặng.', 'adminTab' => 'giftcodes', 'paths' => ['/api/giftcodes']],
         'matchmaking' => ['label' => 'Ghép đôi / Đối đầu', 'group' => 'Cộng đồng', 'description' => 'Ghép nhanh, xếp hạng, xác nhận kết quả và xử lý tranh chấp.', 'adminTab' => 'service-readiness', 'paths' => ['/api/matchmaking']],
-        'ai_music' => ['label' => 'AI tạo âm nhạc', 'group' => 'AI Studio', 'description' => 'Hàng đợi tác vụ và tích hợp ElevenLabs Music.', 'adminTab' => 'ai-media', 'paths' => []],
-        'ai_image' => ['label' => 'AI chỉnh sửa ảnh', 'group' => 'AI Studio', 'description' => 'Chỉnh sửa ảnh qua OpenAI; giới hạn tác vụ và xử lý riêng tư.', 'adminTab' => 'ai-media', 'paths' => []],
-        'ai_cover' => ['label' => 'AI Cover / RVC', 'group' => 'AI Studio', 'description' => 'Worker RVC, HMAC callback, kho riêng và hồ sơ cấp phép.', 'adminTab' => 'ai-cover', 'paths' => []],
         'vietsub' => ['label' => 'Vietsub / Video', 'group' => 'Tự động hóa', 'description' => 'Nhận link và xử lý video thông qua worker được cấu hình.', 'adminTab' => 'video-jobs', 'paths' => []],
         'modules' => ['label' => 'Tệp & module', 'group' => 'Quản trị', 'description' => 'Tải vào vùng cách ly, kiểm duyệt và theo dõi artifact.', 'adminTab' => 'modules', 'paths' => []],
     ];
@@ -44,8 +41,6 @@ final class ProviderRegistryService
     private const ADAPTERS = [
         'manual' => ['label' => 'Bàn giao thủ công', 'implemented' => true],
         'homeproxy' => ['label' => 'HomeProxy tích hợp sẵn', 'implemented' => true],
-        'ai_media' => ['label' => 'AI Studio tích hợp sẵn', 'implemented' => true],
-        'ai_cover_worker' => ['label' => 'AI Cover Worker', 'implemented' => true],
         'video_worker' => ['label' => 'Video Worker', 'implemented' => true],
         'code_telegram' => ['label' => 'Code Telegram nội bộ', 'implemented' => true],
         'custom_api_pending' => ['label' => 'API riêng (chưa có adapter)', 'implemented' => false],
@@ -95,8 +90,6 @@ final class ProviderRegistryService
         $adapterServices = match ($adapterKey) {
             'manual', 'custom_api_pending' => null,
             'homeproxy' => ['proxy'],
-            'ai_media' => ['ai_music', 'ai_image'],
-            'ai_cover_worker' => ['ai_cover'],
             'video_worker' => ['vietsub'],
             'code_telegram' => ['code_telegram', 'code_telegram_ocr'],
             default => [],
@@ -375,9 +368,6 @@ final class ProviderRegistryService
     {
         return match ([$serviceKey, $adapterKey]) {
             ['proxy', 'homeproxy'] => 'HOMEPROXY_ENCRYPTION_KEY',
-            ['ai_music', 'ai_media'] => 'ELEVENLABS_API_KEY',
-            ['ai_image', 'ai_media'] => 'OPENAI_API_KEY',
-            ['ai_cover', 'ai_cover_worker'] => 'AI_COVER_CALLBACK_SECRET',
             ['vietsub', 'video_worker'] => 'VIDEO_PROCESSOR_SECRET',
             default => '',
         };
@@ -386,7 +376,6 @@ final class ProviderRegistryService
     private static function requiredEndpointEnvKey(string $serviceKey, string $adapterKey): string
     {
         return match ([$serviceKey, $adapterKey]) {
-            ['ai_cover', 'ai_cover_worker'] => 'AI_COVER_WORKER_URL',
             ['vietsub', 'video_worker'] => 'VIDEO_PROCESSOR_URL',
             default => '',
         };

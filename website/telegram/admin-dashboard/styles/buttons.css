@@ -361,3 +361,8 @@ body.hendy-admin-modern-layout { color-scheme:light; background:#f4f6fb; color:v
 .hendy-admin-modern-layout *::before,
 .hendy-admin-modern-layout *::after{animation:none!important;transition:none!important}
 .hendy-admin-modern-layout button:active:not(:disabled){transform:none!important;filter:none!important}
+
+
+/* 2026.12.10 — no decorative movement or animated icon effects. */
+*,*::before,*::after{animation:none!important;transition:none!important}
+button:active:not(:disabled){transform:none!important}

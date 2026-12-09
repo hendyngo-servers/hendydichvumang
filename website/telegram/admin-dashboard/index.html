@@ -1202,14 +1202,15 @@
     const intro = state.adminTab === 'overview' ? '' :
       '<header class="admin-tab-intro"><span class="status">HENDY ADMIN</span><h2>' +
       escapeHtml(tabInfo[0]) + '</h2><p>' + escapeHtml(tabInfo[1]) + '</p></header>';
-    const overviewHeader = state.adminTab === 'overview' ? '<div class="admin-heading"><div><h2>HENDY · TỔNG QUAN VẬN HÀNH</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="status completed">Đã xác thực</span></div>' +
+    const overviewHeader = state.adminTab === 'overview'
+      ? '<div class="admin-heading"><div><h2>HENDY · TỔNG QUAN VẬN HÀNH</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="status completed">Đã xác thực</span></div>' +
         '<div class="admin-shortcuts">' +
           '<button class="admin-shortcut" type="button" data-admin-tab="payments"><span>💳</span> Duyệt nạp tiền</button>' +
           '<button class="admin-shortcut" type="button" data-admin-tab="orders"><span>🧾</span> Xử lý đơn hàng</button>' +
           '<button class="admin-shortcut" type="button" data-admin-tab="tickets"><span>🎧</span> Ticket CSKH</button>' +
           '<button class="admin-shortcut" type="button" data-admin-tab="users"><span>👥</span> Thành viên</button>' +
-        '</div>' + body;
-    } : '';
+        '</div>'
+      : '';
     return '<section class="admin-tab-view" data-admin-view="' + escapeHtml(state.adminTab) +
       '" aria-label="' + escapeHtml(tabInfo[0]) + '">' + intro +
       '<div class="admin-tab-content">' + overviewHeader + body + '</div></section>';

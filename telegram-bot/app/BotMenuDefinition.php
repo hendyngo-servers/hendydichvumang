@@ -21,7 +21,6 @@ final class BotMenuDefinition
         ['action' => 'vietsub', 'label' => '🎬 Vietsub', 'description' => 'Gửi liên kết video để tạo tác vụ phụ đề.', 'style' => 'primary'],
         ['action' => 'gift', 'label' => '🎁 Giftcode', 'description' => 'Nhập mã Giftcode để nhận ưu đãi hợp lệ.', 'style' => 'success'],
         ['action' => 'ref', 'label' => '🔗 Giới thiệu', 'description' => 'Lấy liên kết giới thiệu và xem thống kê REF.', 'style' => 'primary'],
-        ['action' => 'ai-features', 'label' => '🤖 Tính năng AI', 'description' => 'Mở các công cụ AI đang được hệ thống cho phép.', 'style' => 'primary'],
     ];
 
     /** Alternating 2-1 rows; Admin is appended separately for Admin accounts. */
@@ -32,14 +31,14 @@ final class BotMenuDefinition
         ['vip'],
         ['customer'],
         ['vietsub', 'gift'],
-        ['ref', 'ai-features'],
+        ['ref'],
     ];
 
     // Child/legacy actions remain registered to preserve old callbacks and commands.
     public const ACTIONS = [
         'live', 'tools', 'codes', 'otp', 'proxy', 'vip', 'customer',
         'matchmaking', 'vietsub', 'gift', 'ref', 'orders', 'history', 'home',
-        'ai-features', 'music-ai', 'image-ai', 'ai-cover', 'group', 'news',
+        'group', 'news',
         'admin', 'viptools', 'miniapp', 'jobs', 'abcvip', 'support',
     ];
 }

@@ -105,25 +105,6 @@ GitHub Actions chạy lint/test Bot, lint PHP Website và test Neon Function.
 Nếu Bot Token cũ từng bị commit, hãy thu hồi token tại BotFather, tạo token mới và cập nhật `BOT1_TOKEN` trong Render; chỉ xóa file khỏi commit mới không xóa token khỏi Git history.
 
 
-## AI Media (tùy chọn, mặc định tắt)
-
-Hai mục menu **TẠO ÂM NHẠC AI** và **CHỈNH SỬA ẢNH AI** dùng hàng đợi PostgreSQL và worker riêng để webhook Telegram không chờ tác vụ tạo media.
-
-- Âm nhạc: ElevenLabs Music API, mặc định model `music_v2_5`, clip thử nghiệm 30 giây.
-- Chỉnh ảnh: OpenAI Images Edit API, mặc định model `gpt-image-2.5-sunburst`; thành viên gửi ảnh rồi mô tả chỉnh sửa.
-- Giới hạn mặc định: tối đa 1 tác vụ đang chạy và 3 tác vụ mỗi tài khoản trong ngày Việt Nam. Không trừ ví trong bản thử nghiệm này.
-- Tệp ảnh đầu vào chỉ được tải về tạm thời từ Telegram, kiểm tra loại ảnh/kích thước rồi xóa sau khi xử lý. Tệp kết quả cũng được xóa sau khi gửi.
-- Bảng `ai_media_jobs` là migration bổ sung; không tự tạo bảng ở runtime. Worker chỉ chạy khi `AI_MEDIA_QUEUE_ENABLED=true`, migration đã được áp dụng và API key tương ứng đã có.
-
-Cấu hình các biến trong Render Environment của Bot:
-- `AI_MEDIA_QUEUE_ENABLED=false` (chỉ bật sau migration và khi đã cấu hình provider).
-- `OPENAI_API_KEY`, `ELEVENLABS_API_KEY`: secrets; không commit và không nhập qua Telegram.
-- `OPENAI_IMAGE_MODEL=gpt-image-2.5-sunburst`, `ELEVENLABS_MUSIC_MODEL=music_v2_5`.
-- `AI_MEDIA_MAX_PER_DAY=3`, `AI_MEDIA_WORKER_POLL_SECONDS=5`.
-
-Music API của ElevenLabs yêu cầu tài khoản có quyền API phù hợp; việc tạo media có thể phát sinh chi phí tại nhà cung cấp. HENDY không tự khấu trừ ví thành viên trong luồng thử nghiệm.
-
-
 ## Code Telegram HENDY (tùy chọn, mặc định tắt)
 
 Phân hệ này chỉ đọc bài đăng từ Telegram channel đã được Admin kết nối và Bot chính đã xác minh quyền quản trị. Bot nhận `channel_post` và `edited_channel_post`; tin chữ được phân tích trực tiếp, video được đưa vào hàng đợi PostgreSQL để worker tải clip và OCR bằng FFmpeg/Tesseract (tiếng Việt + tiếng Anh).
@@ -147,7 +128,4 @@ Phân hệ này chỉ đọc bài đăng từ Telegram channel đã được Adm
 
 Lưu ý: gói dịch vụ và luồng gửi username đã được tích hợp, nhưng thao tác đổi/redeem mã trên từng nhà cái vẫn cần API đối tác được ủy quyền hoặc thao tác vận hành có xác nhận của Admin. HENDY không tự đăng nhập vào tài khoản game, không lưu mật khẩu, và không tuyên bố đã nhập mã vào nhà cái khi chưa có xác nhận thành công. Không dùng user session/MTProto để vượt quyền riêng tư, không tự động tham gia kênh, và không thu thập mật khẩu, OTP đăng nhập hoặc dữ liệu cá nhân.
 
-
-## Multi-Agent Control Center
-
-The Admin Dashboard provides a PostgreSQL-backed Agent registry and Hub. Tasks flow through specialist agents and the final output waits for Admin approval. See ../docs/MULTI-AGENT-CONTROL-CENTER.md before enabling the worker.
+Ghi chú tương thích: các migration lịch sử và bảng PostgreSQL đã áp dụng được giữ nguyên trong repository/database. Runtime, giao diện, API và worker của các phân hệ đã ngừng hỗ trợ được gỡ; không có lệnh DROP hoặc xóa bản ghi production.

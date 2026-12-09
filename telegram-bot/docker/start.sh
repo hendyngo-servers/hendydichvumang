@@ -68,27 +68,6 @@ fi
 # Start independent workers only when explicitly enabled. All secrets are read from
 # Render Environment; they are never passed on command lines or printed to logs.
 background_pids=()
-if [[ "${AI_MEDIA_QUEUE_ENABLED:-false}" == "true" ]]; then
-    if [[ -z "${OPENAI_API_KEY:-}" && -z "${ELEVENLABS_API_KEY:-}" ]]; then
-        echo "AI_MEDIA_QUEUE_ENABLED=true nhưng chưa có OPENAI_API_KEY hoặc ELEVENLABS_API_KEY." >&2
-        exit 1
-    fi
-    php bin/ai-worker.php &
-    background_pids+=("$!")
-    echo "HENDY AI media worker đã khởi chạy."
-fi
-
-if [[ "${MULTI_AGENT_ENABLED:-false}" == "true" ]]; then
-    # A misconfigured optional Agent worker must not prevent the Bot/API from starting.
-    if php bin/multi-agent-preflight.php; then
-        php bin/multi-agent-worker.php &
-        background_pids+=("$!")
-        echo "HENDY Multi-Agent worker đã khởi chạy."
-    else
-        echo "HENDY Multi-Agent worker chưa khởi chạy; Bot/API vẫn tiếp tục. Kiểm tra migration và OPENAI_API_KEY." >&2
-    fi
-fi
-
 if [[ "${VIDEO_WORKER_ENABLED:-false}" == "true" ]]; then
     if [[ -z "${VIDEO_PROCESSOR_URL:-}" || -z "${VIDEO_PROCESSOR_SECRET:-}" ]]; then
         echo "VIDEO_WORKER_ENABLED=true nhưng VIDEO_PROCESSOR_URL hoặc VIDEO_PROCESSOR_SECRET chưa cấu hình." >&2
@@ -113,16 +92,6 @@ if [[ "${CODE_TELEGRAM_WORKER_ENABLED:-false}" == "true" ]]; then
     echo "HENDY Code Telegram OCR worker đã khởi chạy."
 fi
 
-if [[ "${AI_COVER_WORKER_ENABLED:-false}" == "true" ]]; then
-    if [[ "${AI_COVER_ENABLED:-false}" != "true" || -z "${AI_COVER_WORKER_URL:-}" || -z "${AI_COVER_CALLBACK_SECRET:-}" ]]; then
-        echo "AI_COVER_WORKER_ENABLED=true nhưng AI_COVER_ENABLED, AI_COVER_WORKER_URL hoặc AI_COVER_CALLBACK_SECRET chưa hợp lệ." >&2
-        exit 1
-    fi
-    php bin/ai-cover-dispatcher.php &
-    background_pids+=("$!")
-    echo "HENDY AI Cover dispatcher đã khởi chạy."
-fi
-
 if [[ "${WEBSOCKET_ENABLED:-false}" == "true" ]]; then
     if [[ -z "${WEBSOCKET_ALLOWED_ORIGINS:-}" ]]; then
         echo "WEBSOCKET_ALLOWED_ORIGINS bắt buộc khi bật WebSocket." >&2
@@ -145,7 +114,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-echo "HENDY services started; Apache port=$port; AI queue=${AI_MEDIA_QUEUE_ENABLED:-false}; AI Cover=${AI_COVER_WORKER_ENABLED:-false}; WebSocket=${WEBSOCKET_ENABLED:-false}."
+echo "HENDY services started; Apache port=$port; Video Worker=${VIDEO_WORKER_ENABLED:-false}; Code Telegram Worker=${CODE_TELEGRAM_WORKER_ENABLED:-false}; WebSocket=${WEBSOCKET_ENABLED:-false}."
 set +e
 wait -n "${background_pids[@]}"
 status=$?

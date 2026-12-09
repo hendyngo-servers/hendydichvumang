@@ -871,7 +871,11 @@
     const providers = data.providers || [];
     const adapters = data.adapters || [];
     const editingProvider = state.adminData.editingProvider || {};
-    return '<div class="app-banner"><div><b>🔌 HENDY · PROVIDER & SERVICE REGISTRY</b><small>Quản lý nhà cung cấp, adapter và chế độ bảo trì tập trung.</small></div><span class="banner-icon">🔌</span></div>' +
+    const schemaReady = data.schemaReady !== false;
+    const missingTables = Array.isArray(data.missingTables) ? data.missingTables : [];
+    const schemaNotice = schemaReady ? '' :
+      '<div class="notice warn"><b>Database chưa sẵn sàng cho Provider Registry.</b><p>Thiếu bảng: <code>' + escapeHtml(missingTables.join(', ') || 'Không xác định') + '</code></p><p>' + escapeHtml(data.message || 'Cấu hình nhà cung cấp đang tạm khóa cho đến khi migration được áp dụng.') + '</p></div>';
+    const providerForm = schemaReady ?
       '<form class="card form" id="admin-provider-form" data-provider-id="' + escapeHtml(editingProvider.id || '') + '"><b>' + (editingProvider.id ? '✎ Sửa nhà cung cấp' : '＋ Đăng ký nhà cung cấp mới') + '</b>' +
       '<div class="field"><label>Dịch vụ</label><select name="serviceKey" required>' + services.map(s => '<option value="' + escapeHtml(s.key) + '"' + (editingProvider.serviceKey === s.key ? ' selected' : '') + '>' + escapeHtml(s.label) + '</option>').join('') + '</select></div>' +
       '<div class="two-col"><div class="field"><label>Mã nhà cung cấp</label><input name="providerKey" required value="' + escapeHtml(editingProvider.providerKey || '') + '" placeholder="otp-provider-a"></div>' +
@@ -880,7 +884,9 @@
       '<div class="field"><label>Tên biến Environment</label><input name="credentialEnvKey" value="' + escapeHtml(editingProvider.credentialEnvKey || '') + '" placeholder="OTP_PROVIDER_API_KEY"></div></div>' +
       '<div class="field"><label>Endpoint HTTPS</label><input name="endpointUrl" type="url" value="' + escapeHtml(editingProvider.endpointUrl || '') + '"></div>' +
       '<div class="two-col"><button class="primary" type="submit">' + (editingProvider.id ? 'Cập nhật nhà cung cấp' : 'Lưu nhà cung cấp') + '</button>' +
-      (editingProvider.id ? '<button type="button" class="secondary" data-provider-edit-cancel>Hủy</button>' : '') + '</div></form>' +
+      (editingProvider.id ? '<button type="button" class="secondary" data-provider-edit-cancel>Hủy</button>' : '') + '</div></form>'
+      : '<div class="card"><b>Nhà cung cấp đang ở chế độ chỉ đọc</b><p class="muted small">Không thể thêm hoặc cập nhật Provider Registry cho đến khi schema được xác minh sẵn sàng.</p></div>';
+    return '<div class="app-banner"><div><b>🔌 HENDY · PROVIDER & SERVICE REGISTRY</b><small>Quản lý nhà cung cấp, adapter và chế độ bảo trì tập trung.</small></div><span class="banner-icon">🔌</span></div>' + schemaNotice + providerForm +
       (providers.length ? providers.map(p =>
         '<article class="record"><div class="record-top"><div><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(p.serviceKey) + ' · ' + escapeHtml(p.providerKey) + '</small></div>' +
         '<span class="status ' + (p.enabled ? 'completed' : 'pending') + '">' + (p.enabled ? 'Đã bật' : 'Đang tắt') + '</span></div>' +

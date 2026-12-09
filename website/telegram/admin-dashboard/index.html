@@ -324,6 +324,7 @@
     .source-editor-grid>*{min-width:0}
   </style>
 
+  <link rel="stylesheet" href="/styles/buttons.css?v=2026.12.09.3">
 </head>
 <body class="hendy-admin-modern-layout">
   <aside class="sidebar" id="admin-sidebar" aria-label="Điều hướng quản trị HENDY">
@@ -494,12 +495,12 @@
   }
 
   function animateAdminIcons(root = document) {
-    const animated = ['🧑‍💻','⚙️','⚡','🎟️','🚀','🎁','💳','🧰','🎛️','🎬','🗣️'];
+    const animated = ['🧑‍💻','⚙️','🌐','⭐','⚡','💎','🎟️','🚀','🎁','🏆','👑','📱','💳','🧰','🎛️','🎮','🎬','🗣️'];
     root.querySelectorAll('.menu-icon,.banner-icon,.admin-shortcut span,.stat-icon,.overview-task-icon').forEach(node => {
       const icon = node.textContent.trim();
       if (!animated.includes(icon)) return;
       node.classList.add('animated-icon');
-      const iconMotion = {'⚙️':'icon-spin','⚡':'icon-flash','🎟️':'icon-flash','🚀':'icon-rocket','🎁':'icon-bounce','💳':'icon-swing','🧰':'icon-swing','🎛️':'icon-swing','🎬':'icon-pulse','🗣️':'icon-wave','🧑‍💻':'icon-tech'};
+      const iconMotion = {'⚙️':'icon-spin','🌐':'icon-spin','⭐':'icon-spin','⚡':'icon-flash','💎':'icon-flash','🎟️':'icon-flash','🚀':'icon-rocket','🎁':'icon-bounce','🏆':'icon-bounce','👑':'icon-bounce','📱':'icon-bounce','💳':'icon-swing','🧰':'icon-swing','🎛️':'icon-swing','🎮':'icon-swing','🎬':'icon-pulse','🗣️':'icon-wave','🧑‍💻':'icon-tech'};
       node.classList.add(iconMotion[icon] || '');
       node.dataset.icon = icon;
     });
@@ -514,7 +515,7 @@
       if (!icon) return;
       const span = document.createElement('span');
       span.className = 'animated-icon';
-      const iconMotion = {'⚙️':'icon-spin','⚡':'icon-flash','🎟️':'icon-flash','🚀':'icon-rocket','🎁':'icon-bounce','💳':'icon-swing','🧰':'icon-swing','🎛️':'icon-swing','🎬':'icon-pulse','🗣️':'icon-wave','🧑‍💻':'icon-tech'};
+      const iconMotion = {'⚙️':'icon-spin','🌐':'icon-spin','⭐':'icon-spin','⚡':'icon-flash','💎':'icon-flash','🎟️':'icon-flash','🚀':'icon-rocket','🎁':'icon-bounce','🏆':'icon-bounce','👑':'icon-bounce','📱':'icon-bounce','💳':'icon-swing','🧰':'icon-swing','🎛️':'icon-swing','🎮':'icon-swing','🎬':'icon-pulse','🗣️':'icon-wave','🧑‍💻':'icon-tech'};
       span.classList.add(iconMotion[icon] || '');
       span.dataset.icon = icon;
       span.textContent = icon;

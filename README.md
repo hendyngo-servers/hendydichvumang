@@ -41,19 +41,6 @@ The Admin Dashboard is a browser-first control plane protected by the Telegram A
 
 Do not use a manual wallet adjustment as a substitute for payment reconciliation. Deposit requests must be matched to bank evidence before approval.
 
-## AI Features
-
-The Telegram main menu groups creative tools under **🤖 TÍNH NĂNG AI**:
-- **AI Cover:** licensed RVC voice presets, owner consent and license reference, private Neon Object Storage, verified worker and HMAC callback. At least one enabled preset must pass a recent worker check before member access can open.
-- **Tạo âm nhạc AI:** prompt → PostgreSQL job queue → ElevenLabs Music worker → send audio back to the same Telegram user.
-- **Chỉnh sửa ảnh AI:** prompt + private Telegram photo → PostgreSQL job queue → OpenAI image edit → send edited image to the user.
-
-AI provider keys are secrets and must only be configured in Render Environment. The Admin Dashboard never displays these values. AI_MEDIA_QUEUE_ENABLED=false, AI_COVER_ENABLED=false and AI_COVER_WORKER_ENABLED=false are fail-closed defaults. After provider credentials and worker are configured, an Admin must enable AI Studio globally and then enable each tool separately. AI Cover additionally requires a working RVC worker, callback HMAC secret, Neon Object Storage and a verified licensed preset.
-
-AI tools currently have a per-user daily job limit and one active job per user. Automatic AI wallet billing is not enabled; users are not charged for these tasks. Do not advertise paid AI packages until an explicit price/ledger flow has been implemented and tested.
-
-The /ai command opens the AI submenu. The /cancel command clears the current prompt/photo input. Image and audio workflows are restricted to private Bot chats.
-
 ## Database reset and recovery
 
 On 2026-11-13, records were cleared from the `public` schema of both `hendydichvumang` and `hendydichvumang_website`; tables and constraints were retained. Neon Auth database `neondb` was not changed.
@@ -62,6 +49,8 @@ Recovery branch retained in Neon:
 `backup-before-full-reset-2026-11-13`.
 
 The Bot base schema remains in `telegram-bot/database/schema.sql`; additive changes are versioned under `telegram-bot/database/migrations/`. Runtime uses `RUN_MIGRATIONS_ON_START=false`; the Bot runtime role performs DML only, while a separate direct database-owner/migration URL is used for reviewed schema changes.
+
+Legacy AI/Multi-Agent migrations and historical schema definitions remain in the repository for checksum and data compatibility. Runtime menus, APIs and workers are removed. No migration drops tables or deletes historical PostgreSQL records.
 
 ## Product and provider activation
 
@@ -94,7 +83,7 @@ Required Bot values:
 - `DATABASE_URL` pointing to the explicitly selected PostgreSQL database for this Bot service (verify with `php bin/database-doctor.php`)
 - `DATABASE_SSL=true`
 
-Set `WEBSITE_PUBLIC_URL=https://hendydichvumang-szad.onrender.com`. Render injects `RENDER_EXTERNAL_URL` for the Bot; webhook registration uses that service-owned URL. Optional bank, AI, OCR and WebSocket integrations stay disabled until provider credentials and migrations are verified.
+Set `WEBSITE_PUBLIC_URL=https://hendydichvumang-szad.onrender.com`. Render injects `RENDER_EXTERNAL_URL` for the Bot; webhook registration uses that service-owned URL. Optional bank, OCR and WebSocket integrations stay disabled until provider credentials and migrations are verified.
 
 ## Database diagnostics and migrations
 
@@ -128,9 +117,3 @@ The migration runner rejects pooled Neon URLs, the restricted `hendy_bot_app` ro
 2. Populate credentials locally; never commit `.env`.
 3. Run `composer install` in `telegram-bot/`.
 4. Run `composer validate-config`, `composer lint` and `composer test`.
-
-## Multi-Agent Control Center
-
-The authenticated Admin Dashboard now includes a PostgreSQL-backed Agent Registry, sequential Hub workflows, queue/run/event history, worker heartbeat and a human approval queue. Workflows include Research → Content, Research → Sales, Research → Content → Video, Support-only and a selected custom Agent. Results remain drafts and require Admin approval; the module does not publish, send Telegram messages, charge the wallet or modify customer records.
-
-The worker is disabled by default. Apply the additive migration telegram-bot/database/migrations/20261120_multi_agent_control_center.sql with the existing owner-role migration runbook first. Then configure OPENAI_API_KEY and explicitly set MULTI_AGENT_ENABLED=true in the Bot Render Environment. See docs/MULTI-AGENT-CONTROL-CENTER.md. Keep RUN_MIGRATIONS_ON_START=false.

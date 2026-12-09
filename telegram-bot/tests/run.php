@@ -50,6 +50,7 @@ $databaseDoctorSource = file_get_contents(dirname(__DIR__) . '/bin/database-doct
 $startupScriptSource = file_get_contents(dirname(__DIR__) . '/docker/start.sh');
 $configValidatorSource = file_get_contents(dirname(__DIR__) . '/bin/validate-config.php');
 $providerRegistryUiSource = file_get_contents(dirname(__DIR__, 2) . '/website/telegram/admin-dashboard/index.html');
+$miniAppSource = file_get_contents(dirname(__DIR__, 2) . '/website/public/miniapp/app.js');
 $providerRegistrySource = file_get_contents(dirname(__DIR__) . '/app/ProviderRegistryService.php');
 
 $sourceControlWorkflowSource = file_get_contents(dirname(__DIR__) . '/app/SourceControlService.php');
@@ -345,7 +346,7 @@ $assert(str_contains($adminUiSource, 'function adminOverview()') && str_contains
 $assert(str_contains($adminUiSource, 'data-admin-tab="operations"') && str_contains($adminUiSource, 'adminOperations()'), 'Admin có bảng điều khiển bảo trì/nâng cấp cho từng bot');
 $assert(!str_contains($adminUiSource, 'data-admin-tab="ai-media"') && !str_contains($adminUiSource, 'data-admin-tab="ai-cover"') && !str_contains($adminUiSource, 'multi-agent') && !str_contains($adminUiSource, 'AI Studio'), 'Admin không còn các trang và handlers AI/Multi-Agent');
 $assert(str_contains($adminUiSource, 'data-admin-tab="proxy"') && str_contains($adminUiSource, 'adminProxy()'), 'Admin có trang quản lý HomeProxy');
-$assert(str_contains($adminUiSource, 'homeproxy-connect-form') && str_contains($adminUiSource, 'data-homeproxy-action="check"') && str_contains($adminUiSource, 'data-homeproxy-action="rotate"'), 'Mini App có luồng kết nối, kiểm tra và xoay IP HomeProxy');
+$assert(str_contains($miniAppSource, 'homeproxy-connect-form') && str_contains($miniAppSource, 'data-homeproxy-action="check"') && str_contains($miniAppSource, 'data-homeproxy-action="rotate"') && str_contains($miniAppSource, '/api/proxy/homeproxy/status') && str_contains($miniAppSource, '/api/proxy/homeproxy/connect'), 'Mini App có luồng kết nối, kiểm tra và xoay IP HomeProxy');
 $landingUiSource = file_get_contents(dirname(__DIR__, 2) . '/website/public/index.html');
 $assert(str_contains($landingUiSource, 'HENDY DIGITAL') && str_contains($landingUiSource, 'href="/app-store/"') && str_contains($landingUiSource, 'href="/miniapp/"'), 'New homepage links directly to App Store and Mini App');
 $assert(str_contains($landingUiSource, 'href="https://t.me/hendy_dichvu_BOT"') && str_contains($landingUiSource, 'href="/privacy/"') && str_contains($landingUiSource, 'href="/terms/"'), 'New homepage keeps Telegram Bot and legal navigation');

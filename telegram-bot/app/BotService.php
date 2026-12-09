@@ -445,7 +445,6 @@ final class BotService
             'button_labels' => [],
             'button_descriptions' => [],
             'button_styles' => [],
-            'button_icons' => [],
         ];
     }
 
@@ -454,32 +453,28 @@ final class BotService
         $labels = self::jsonArray($config['button_labels'] ?? []);
         $descriptions = self::jsonArray($config['button_descriptions'] ?? []);
         $styles = self::jsonArray($config['button_styles'] ?? []);
-        $icons = self::jsonArray($config['button_icons'] ?? []);
         $items = [];
 
         foreach (BotMenuDefinition::ITEMS as $item) {
             $action = $item['action'];
             $configuredLabel = $action === 'codes' ? $item['label'] : (string) ($labels[$action] ?? $item['label']);
             if ($action === 'customer' && (str_contains($configuredLabel, 'TRUNG TÂM KHÁCH HÀNG') || str_contains($configuredLabel, 'TRUNG TÂM QUẢN LÝ TÀI KHOẢN'))) {
-                $configuredLabel = '💠 TRUNG TÂM KHÁCH HÀNG HENDY';
+                $configuredLabel = 'TRUNG TÂM KHÁCH HÀNG HENDY';
             }
             $items[] = [
                 ...$item,
                 'label' => self::truncate($configuredLabel, 60),
                 'description' => self::truncate((string) ($descriptions[$action] ?? $item['description']), 160),
                 'style' => in_array($styles[$action] ?? '', ['primary', 'success', 'danger'], true) ? $styles[$action] : ($item['style'] ?? 'primary'),
-                'effect' => in_array($item['effect'] ?? '', ['spin', 'flash', 'rocket', 'bounce', 'swing', 'pulse'], true) ? $item['effect'] : 'pulse',
-                'iconCustomEmojiId' => preg_match('/^[0-9]{5,32}$/', (string) ($icons[$action] ?? '')) ? (string) $icons[$action] : '',
             ];
         }
 
         if (TelegramAuth::isAdmin($userId)) {
             $items[] = [
                 'action' => 'admin',
-                'label' => self::truncate((string) ($labels['admin'] ?? '🛡️ BẢNG ĐIỀU KHIỂN ADMIN'), 60),
+                'label' => self::truncate((string) ($labels['admin'] ?? 'BẢNG ĐIỀU KHIỂN ADMIN'), 60),
                 'description' => self::truncate((string) ($descriptions['admin'] ?? 'Mở bảng quản trị dành riêng cho Admin.'), 160),
                 'style' => in_array($styles['admin'] ?? '', ['primary', 'success', 'danger'], true) ? $styles['admin'] : 'danger',
-                'iconCustomEmojiId' => preg_match('/^[0-9]{5,32}$/', (string) ($icons['admin'] ?? '')) ? (string) $icons['admin'] : '',
             ];
         }
         return $items;
@@ -518,7 +513,6 @@ final class BotService
             $row = [];
             foreach ($group as $item) {
                 $button = ['text' => $item['label'], 'style' => $item['style']];
-                if (($item['iconCustomEmojiId'] ?? '') !== '') $button['icon_custom_emoji_id'] = $item['iconCustomEmojiId'];
                 if ($item['action'] === 'miniapp') {
                     $url = $this->miniAppUrl();
                     if ($url !== '') $button['web_app'] = ['url' => $url];
@@ -541,7 +535,6 @@ final class BotService
             $row = [];
             foreach ($group as $item) {
                 $button = ['text' => $item['label'], 'style' => $item['style']];
-                if (($item['iconCustomEmojiId'] ?? '') !== '') $button['icon_custom_emoji_id'] = $item['iconCustomEmojiId'];
                 if ($item['action'] === 'miniapp') {
                     $url = $this->miniAppUrl();
                     if ($url !== '') $button['web_app'] = ['url' => $url];
@@ -575,21 +568,6 @@ final class BotService
         while ($buttons !== []) {
             $current = array_splice($buttons, 0, $widths[$widthIndex]);
             foreach ($current as &$button) {
-                // Reuse configured Telegram animated custom emoji for submenu
-                // buttons too. Telegram animates the emoji asset itself; CSS
-                // animations cannot run inside Telegram's native keyboard.
-                if (empty($button['icon_custom_emoji_id'])) {
-                    $buttonIcons = self::jsonArray($this->menuConfig()['button_icons'] ?? []);
-                    $callback = (string) ($button['callback_data'] ?? '');
-                    $action = str_starts_with($callback, 'member:') ? substr($callback, 7) : '';
-                    $iconId = (string) ($buttonIcons[$action] ?? '');
-                    if ($iconId === '' && str_contains($action, ':')) {
-                        $iconId = (string) ($buttonIcons[explode(':', $action, 2)[0]] ?? '');
-                    }
-                    if (preg_match('/^[0-9]{5,32}$/', $iconId) === 1) {
-                        $button['icon_custom_emoji_id'] = $iconId;
-                    }
-                }
                 $style = (string) ($button['style'] ?? '');
                 if (!in_array($style, ['primary', 'success', 'danger'], true)) {
                     $intent = mb_strtolower(

@@ -338,7 +338,7 @@ $assert(str_contains($pollingSource, "'/app/OperationsService.php'"), 'polling e
 $adminUiSource = file_get_contents(dirname(__DIR__, 2) . '/website/telegram/admin-dashboard/index.html');
 $assert(!str_contains($adminUiSource, 'telegram-web-app.js'), 'Admin không tải Telegram Mini App SDK');
 $assert(str_contains($adminUiSource, 'value="inline_keyboard"'), 'trình quản lý menu chỉ lưu Inline Keyboard');
-$assert(str_contains($adminUiSource, 'name="hendy-build" content="2026.11.26.1"') && str_contains($adminUiSource, '--primary:#ff315d'), 'Admin có release marker và giao diện HENDY đỏ đen');
+$assert(str_contains($adminUiSource, 'name="hendy-build" content="2026.12.09.1"') && str_contains($adminUiSource, '--primary:#315efb') && str_contains($adminUiSource, 'hendy-admin-modern-layout'), 'Admin có release marker mới và theme sáng HENDY Control Center');
 $assert(str_contains($adminUiSource, 'data-admin-tab="operations"') && str_contains($adminUiSource, 'adminOperations()'), 'Admin có bảng điều khiển bảo trì/nâng cấp cho từng bot');
 $assert(!str_contains($adminUiSource, 'data-admin-tab="ai-media"') && !str_contains($adminUiSource, 'data-admin-tab="ai-cover"') && !str_contains($adminUiSource, 'multi-agent') && !str_contains($adminUiSource, 'AI Studio'), 'Admin không còn các trang và handlers AI/Multi-Agent');
 $assert(str_contains($adminUiSource, 'data-admin-tab="proxy"') && str_contains($adminUiSource, 'adminProxy()'), 'Admin có trang quản lý HomeProxy');

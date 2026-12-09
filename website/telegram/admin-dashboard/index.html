@@ -862,6 +862,7 @@
         '<div class="list-row"><span>SHA-256</span><code>' + escapeHtml(release.sha256 || '—') + '</code></div>' +
         '<div class="field"><label>iOS OTA manifest URL (HTTPS)</label><input id="store-release-manifest" type="url" value="' + escapeHtml(release.manifestUrl || '') + '"></div>' +
         '<div class="field"><label>Liên kết Store chính thức</label><input id="store-release-listing" type="url" value="' + escapeHtml(release.storeListingUrl || '') + '"></div>' +
+        (selectedPlatform === 'ios' ? '<label class="inline-check"><input type="checkbox" id="store-release-ios-ota-verified" value="true"' + (release.iosOtaVerified ? ' checked' : '') + '><span>Đã xác minh manifest và OTA iOS</span></label>' : '') +
         '<div class="two-col">' +
         (published
           ? '<button type="button" class="secondary" data-store-release-publish="false" data-store-release-platform="' + selectedPlatform + '">Ẩn gói ' + escapeHtml(platformLabel[selectedPlatform]) + '</button>'
@@ -1302,7 +1303,7 @@
       const platform = String(releasePublish.dataset.storeReleasePlatform || state.storeReleasePlatform || 'windows');
       const manifestUrl = document.getElementById('store-release-manifest')?.value || '';
       const storeListingUrl = document.getElementById('store-release-listing')?.value || '';
-      const iosVerified = document.querySelector('[name="iosOtaVerified"]')?.checked || false;
+      const iosVerified = document.getElementById('store-release-ios-ota-verified')?.checked || false;
       const publish = releasePublish.dataset.storeReleasePublish === 'true';
       if (publish && !window.confirm('Công khai bản phát hành ' + platform.toUpperCase() + '? API sẽ xác minh SHA-256, điều kiện sản phẩm và iOS OTA nếu áp dụng.')) return;
       if (!publish && !window.confirm('Ẩn bản phát hành ' + platform.toUpperCase() + ' khỏi App Store?')) return;
@@ -1330,7 +1331,7 @@
           storeReleasePlatform:platform,
           storeReleaseManifestUrl:document.getElementById('store-release-manifest')?.value || '',
           storeReleaseStoreListingUrl:document.getElementById('store-release-listing')?.value || '',
-          storeReleaseIosOtaVerified:Boolean(document.querySelector('[name="iosOtaVerified"]')?.checked)
+          storeReleaseIosOtaVerified:Boolean(document.getElementById('store-release-ios-ota-verified')?.checked)
         });
         toast('Đã lưu thông tin manifest và Store listing.');
         await renderPage();

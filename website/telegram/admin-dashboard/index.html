@@ -503,6 +503,31 @@
     });
   }
 
+  async function apiMultipart(path, form) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 20000);
+    try {
+      const authHeaders = initData ? {'Authorization':'tma ' + initData} : {};
+      const response = await fetch(path, {
+        method:'POST',
+        headers:{...authHeaders,'X-Telegram-Bot-Key':botKey},
+        credentials:'same-origin',
+        body:new FormData(form),
+        cache:'no-store',
+        signal:controller.signal
+      });
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : (data.error?.message || data.message || 'Không thể upload tệp.'));
+      return data;
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('Upload quá thời gian chờ 20 giây. Kiểm tra kết nối và thử lại.');
+      throw error;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
   async function api(path, method, body, timeoutMs = 20000) {
     const authHeaders = initData ? {'Authorization':'tma ' + initData} : {};
     const controller = new AbortController();
@@ -843,7 +868,12 @@
           : '<button type="button" class="primary" data-store-release-publish="true" data-store-release-platform="' + selectedPlatform + '"' + (ready ? '' : ' disabled') + '>Công khai gói ' + escapeHtml(platformLabel[selectedPlatform]) + '</button>') +
         '<button type="button" class="tiny-btn" data-store-release-save-manifest data-store-release-platform="' + selectedPlatform + '">Lưu thông tin</button></div></article>'
       : '<div class="notice">Chưa có gói cho ' + escapeHtml(platformLabel[selectedPlatform]) + '. Hãy upload binary ở khung bên cạnh.</div>';
-
+    const sourceArchive = metadata.storeSourceArchive && typeof metadata.storeSourceArchive === 'object' ? metadata.storeSourceArchive : {};
+    const sourceArchivePanel = selected
+      ? '<section class="card source-archive-panel"><div class="section-head"><h3>📦 Source ZIP riêng tư</h3><span class="status ' + (sourceArchive.filename ? 'completed' : 'pending') + '">' + (sourceArchive.filename ? 'Đã lưu' : 'Chưa có source') + '</span></div>' +
+        (sourceArchive.filename ? '<div class="record-top"><div><b>' + escapeHtml(sourceArchive.filename) + '</b><small>Chỉ Admin · ' + escapeHtml(sourceArchive.uploadedAt || '') + '</small></div><span>' + sizeLabel(sourceArchive.sizeBytes) + '</span></div><div class="list-row"><span>SHA-256</span><code>' + escapeHtml(sourceArchive.sha256 || '—') + '</code></div><button type="button" class="secondary" data-store-source-download="' + escapeHtml(selected.id) + '">⬇ Tải source ZIP riêng tư</button>' : '<p class="muted small">Source ZIP được lưu riêng, không hiển thị công khai và không tự giải nén/thực thi.</p>') +
+        '<form class="card form" id="store-source-upload-form" data-product-id="' + escapeHtml(selected.id) + '"><div class="field"><label>Source archive (ZIP, tối đa 100 MB)</label><input type="file" name="sourceFile" accept=".zip,application/zip" required></div><div class="field"><label>Ghi chú</label><input name="notes" maxlength="1000" placeholder="Phiên bản mã nguồn / thông tin build…"></div><button class="secondary" type="submit">⬆ Lưu source ZIP riêng tư</button></form></section>'
+      : '';
     return '<div class="app-banner"><div><b>🚀 HENDY APP STORE · RELEASE STUDIO</b><small>Quản lý binary đa nền tảng, phiên bản, checksum và công khai có kiểm duyệt.</small></div><span class="banner-icon">📲</span></div>' +
       '<div class="card form"><div class="field"><label>Sản phẩm hiện tại</label><select data-store-release-product-select>' + (options || '<option value="">Chưa có sản phẩm</option>') + '</select></div>' + platformSelector + '</div>' +
       '<div class="grid-2"><div><div class="section-head"><h3>Gói phát hành / ' + escapeHtml(platformLabel[selectedPlatform]) + '</h3></div>' + currentRelease + '</div>' +
@@ -853,8 +883,12 @@
         '<div class="two-col"><div class="field"><label>Phiên bản</label><input name="version" placeholder="v1.0.0" required></div><div class="field"><label>Kênh</label><select name="channel"><option value="stable">Stable</option><option value="beta">Beta</option></select></div></div>' +
         '<div class="field"><label>Tệp cài đặt (tối đa 200 MB)</label><input name="releaseFile" type="file" required></div>' +
         '<div class="field"><label>Release notes</label><textarea name="releaseNotes" rows="3"></textarea></div>' +
+        '<div class="field"><label>iOS manifest URL (HTTPS, chỉ cho iOS)</label><input name="manifestUrl" type="url" placeholder="https://example.com/manifest.plist"></div>' +
+        '<label class="inline-check"><input type="checkbox" name="iosOtaVerified" value="true"><span>Đã xác minh cấu hình iOS OTA / manifest</span></label>' +
+        '<div class="two-col"><div class="field"><label>Package ID / Bundle ID</label><input name="packageId" placeholder="com.example.app"></div><div class="field"><label>Kiến trúc CPU</label><select name="architecture"><option value="universal">Universal</option><option value="x64">x64</option><option value="arm64">ARM64</option><option value="arm64-v8a">ARM64-v8a</option><option value="ios-arm64">iOS ARM64</option></select></div></div>' +
+        '<div class="field"><label>Ghi chú cài đặt</label><textarea name="installNotes" rows="2"></textarea></div>' +
         '<button class="primary" type="submit"' + (ready ? '' : ' disabled') + '>⬆ Upload binary</button></form>' : empty('Chọn sản phẩm trước','Cần có hồ sơ sản phẩm trước khi upload binary.')) +
-      '</div></div>' + ciMonitor;
+      '</div></div>' + sourceArchivePanel + ciMonitor;
   }
 
   /* 03. NGUỒN & NHÀ CUNG CẤP */
@@ -1262,6 +1296,65 @@
       }
       return;
     }
+    const releasePublish = event.target.closest('[data-store-release-publish]');
+    if (releasePublish) {
+      const selectedId = String(state.storeReleaseProductId || '');
+      const platform = String(releasePublish.dataset.storeReleasePlatform || state.storeReleasePlatform || 'windows');
+      const manifestUrl = document.getElementById('store-release-manifest')?.value || '';
+      const storeListingUrl = document.getElementById('store-release-listing')?.value || '';
+      const iosVerified = document.querySelector('[name="iosOtaVerified"]')?.checked || false;
+      const publish = releasePublish.dataset.storeReleasePublish === 'true';
+      if (publish && !window.confirm('Công khai bản phát hành ' + platform.toUpperCase() + '? API sẽ xác minh SHA-256, điều kiện sản phẩm và iOS OTA nếu áp dụng.')) return;
+      if (!publish && !window.confirm('Ẩn bản phát hành ' + platform.toUpperCase() + ' khỏi App Store?')) return;
+      releasePublish.disabled = true;
+      try {
+        await api('/api/admin/products/' + encodeURIComponent(selectedId), 'PATCH', {
+          storeReleasePlatform:platform,
+          storeReleasePublished:publish,
+          storeReleaseManifestUrl:manifestUrl,
+          storeReleaseStoreListingUrl:storeListingUrl,
+          storeReleaseIosOtaVerified:iosVerified
+        });
+        toast(publish ? 'Đã công khai bản phát hành.' : 'Đã ẩn bản phát hành.');
+        await renderPage();
+      } catch (error) { toast(error.message); }
+      finally { if (releasePublish.isConnected) releasePublish.disabled = false; }
+      return;
+    }
+    const saveReleaseMeta = event.target.closest('[data-store-release-save-manifest]');
+    if (saveReleaseMeta) {
+      const selectedId = String(state.storeReleaseProductId || '');
+      const platform = String(saveReleaseMeta.dataset.storeReleasePlatform || state.storeReleasePlatform || 'windows');
+      try {
+        await api('/api/admin/products/' + encodeURIComponent(selectedId), 'PATCH', {
+          storeReleasePlatform:platform,
+          storeReleaseManifestUrl:document.getElementById('store-release-manifest')?.value || '',
+          storeReleaseStoreListingUrl:document.getElementById('store-release-listing')?.value || '',
+          storeReleaseIosOtaVerified:Boolean(document.querySelector('[name="iosOtaVerified"]')?.checked)
+        });
+        toast('Đã lưu thông tin manifest và Store listing.');
+        await renderPage();
+      } catch (error) { toast(error.message); }
+      return;
+    }
+    const sourceDownload = event.target.closest('[data-store-source-download]');
+    if (sourceDownload) {
+      try {
+        const result = await api('/api/admin/products/' + encodeURIComponent(sourceDownload.dataset.storeSourceDownload) + '/source-download');
+        const url = String(result.downloadUrl || '');
+        if (!/^https:\/\//i.test(url)) throw new Error('Máy chủ không trả về signed URL HTTPS hợp lệ.');
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.download = result.filename || 'source.zip';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        toast('Đã cấp liên kết source ZIP riêng tư (hết hạn sau 5 phút).');
+      } catch (error) { toast(error.message); }
+      return;
+    }
     const databaseRefresh = event.target.closest('[data-database-readiness-refresh]');
     if (databaseRefresh) { await renderPage(); return; }
     const cancelEdit = event.target.closest('[data-cancel-product-edit]');
@@ -1461,6 +1554,18 @@
         data.chargeAmount = Number(data.chargeAmount);
         await api('/api/admin/code-telegram/accounts/' + encodeURIComponent(form.dataset.codeAccountSuccess), 'PATCH', data);
         toast('Đã hoàn tất tài khoản Code Telegram và ghi nhận phí thành công.');
+        await renderPage();
+      } else if (form.id === 'store-release-upload-form') {
+        const productId = String(form.dataset.productId || '');
+        if (!productId) throw new Error('Chưa chọn sản phẩm cho bản phát hành.');
+        const result = await apiMultipart('/api/admin/products/' + encodeURIComponent(productId) + '/release-upload', form);
+        toast(result.message || 'Đã tải binary lên trạng thái nháp.');
+        await renderPage();
+      } else if (form.id === 'store-source-upload-form') {
+        const productId = String(form.dataset.productId || '');
+        if (!productId) throw new Error('Chưa chọn sản phẩm cho source archive.');
+        const result = await apiMultipart('/api/admin/products/' + encodeURIComponent(productId) + '/source-upload', form);
+        toast(result.message || 'Đã lưu source ZIP ở chế độ riêng tư.');
         await renderPage();
       } else if (form.id === 'admin-provider-form') {
         const providerId = Number(form.dataset.providerId || 0);

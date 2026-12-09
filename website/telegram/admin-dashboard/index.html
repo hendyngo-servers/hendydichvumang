@@ -728,6 +728,7 @@
         '<div class="list-row"><span>Product Supplier Readiness</span><span class="status ' + (supplierSchemaReady ? 'completed' : 'pending') + '">' + (supplierSchemaReady ? 'Đã sẵn sàng' : 'Chưa sẵn sàng') + '</span></div>' +
         '<div class="list-row"><span>Provider & Service Registry</span><span class="status ' + (registrySchema.schemaReady ? 'completed' : 'pending') + '">' + (registrySchema.schemaReady ? 'Đã có bảng' : 'Chưa sẵn sàng') + '</span></div>' +
         (supplierSchemaReady ? '' : '<div class="notice warn"><b>Chờ đồng bộ database.</b><p>Chỉ chạy migration bằng migration runner riêng đã xác nhận đúng database đích và có bản sao lưu. Biến Environment cần dùng là <code>MIGRATION_DATABASE_URL</code>; không bật tự động DDL trên Bot production.</p></div>') +
+        (supplierSchemaReady ? '' : '<div class="notice warn"><b>Chờ đồng bộ database.</b><p>Chỉ chạy migration bằng migration runner riêng đã xác nhận đúng database đích và có bản sao lưu. Biến Environment cần dùng là <code>MIGRATION_DATABASE_URL</code>; không bật tự động DDL trên Bot production.</p></div>') +
         '<button type="button" class="tiny-btn" data-database-readiness-refresh>↻ Tải lại trạng thái database</button></div>';
 
     return productSchemaPanel + '<form class="card form" id="admin-product-form" data-product-id="' + (editing ? escapeHtml(editing.id) : '') + '"><b>' +
@@ -979,7 +980,26 @@
 
   /* 05. STUDIO & TỰ ĐỘNG HÓA */
   function adminCodeTelegram() {
-    const d = state.adminData.codeTelegram || {}, stats = d.stats || {}, sources = d.sources || [], codes = d.codes || [], requests = d.requests || [];
+    const d = state.adminData.codeTelegram || {}, stats = d.stats || {};
+    const sources = d.sources || [], codes = d.codes || [], requests = d.requests || [];
+    const accountRequests = requests.map(item => {
+      const stateClass = item.account_status === 'completed' ? 'completed' : (item.account_status === 'failed' ? 'rejected' : (item.account_status === 'processing' ? 'processing' : 'pending'));
+      const stateLabelText = ({queued:'Chờ xử lý',processing:'Đang xử lý',failed:'Thất bại',completed:'Hoàn tất'})[item.account_status] || item.account_status;
+      const canProcess = !['completed','failed'].includes(item.account_status);
+      return '<article class="record"><div class="record-top"><div><b>CT' + Number(item.request_id) + ' · ' + escapeHtml(item.username) + '</b><small>Tên TK CODE TELEGRAM · User ' + escapeHtml(item.user_id) + ' · ' + escapeHtml(item.service_name_snapshot || '') + '</small></div><span class="status ' + stateClass + '">' + escapeHtml(stateLabelText) + '</span></div>' +
+        '<div class="record-meta"><span class="meta-chip">Tài khoản · ' + escapeHtml(item.username) + '</span><span class="meta-chip">Mã đơn · CT' + Number(item.request_id) + '</span>' +
+        '<span class="meta-chip">Khung phí · ' + money(item.price_min_snapshot) + ' – ' + money(item.price_max_snapshot) + '</span></div>' +
+        (item.result_note ? '<p class="small muted">' + escapeHtml(item.result_note) + '</p>' : '') +
+        (item.account_status === 'completed' ? '<div class="notice good">Đã hoàn tất · Mã: <code>' + escapeHtml(item.code_value || '') + '</code> · Đã thu ' + money(item.charged_amount) + '</div>' :
+          (canProcess ? '<div class="two-col"><button type="button" class="secondary" data-code-account-status="processing" data-id="' + Number(item.account_id) + '">Đang xử lý</button><button type="button" class="danger" data-code-account-status="failed" data-id="' + Number(item.account_id) + '">Đánh dấu lỗi</button></div>' +
+            '<form class="form card code-account-success-form" data-code-account-success="' + Number(item.account_id) + '">' +
+              '<b>Xác nhận thành công & thu phí</b><div class="two-col"><div class="field"><label>Mã Code Telegram đã xử lý</label><input name="codeValue" maxlength="64" required placeholder="Nhập mã đã hoàn tất"></div>' +
+              '<div class="field"><label>Phí thành công (VNĐ)</label><input name="chargeAmount" type="number" min="' + Number(item.price_min_snapshot || 0) + '" max="' + Number(item.price_max_snapshot || 0) + '" step="1" required placeholder="Trong khung giá"></div></div>' +
+              '<div class="field"><label>Ghi chú bàn giao</label><input name="note" maxlength="500" placeholder="Thông tin bàn giao cho khách hàng"></div>' +
+              '<small class="muted">Chỉ trừ Ví Chính sau khi Admin xác nhận trạng thái hoàn tất và API kiểm tra mã / khung phí.</small>' +
+              '<button class="success" type="submit">Hoàn tất và thu phí</button></form>' : '<div class="notice warn">Yêu cầu đã được đánh dấu thất bại; không phát sinh thu phí.</div>')) +
+        '</article>';
+    });
     return '<div class="app-banner"><div><b>📡 CODE TELEGRAM · HENDY</b><small>Đọc bài chữ và video trong các kênh đã xác minh quyền Bot.</small></div><span class="banner-icon">📡</span></div>' +
       '<div class="stat-grid"><div class="stat"><small>Kênh theo dõi</small><b>' + Number(stats.activeSources || 0) + '/' + Number(stats.sources || 0) + '</b></div>' +
       '<div class="stat"><small>Bài chờ xử lý</small><b>' + Number(stats.queuedPosts || 0) + '</b></div>' +
@@ -1004,9 +1024,7 @@
         '<div class="two-col"><button type="button" class="tiny-btn" data-code-status="active" data-id="' + Number(item.id) + '">✅ Duyệt mã</button><button type="button" class="danger" data-code-status="rejected" data-id="' + Number(item.id) + '">Từ chối</button></div></article>'
       ).join('') : empty('Chưa có mã được trích xuất','Mã mới sẽ hiển thị tại đây.')) +
       '<div class="section-head"><h3>👤 Yêu cầu tài khoản Code Telegram</h3><span>' + requests.length + ' yêu cầu</span></div>' +
-      (requests.length ? requests.map(item =>
-        '<article class="record"><div class="record-top"><div><b>CT' + Number(item.request_id) + ' · ' + escapeHtml(item.username) + '</b><small>User ' + escapeHtml(item.user_id) + '</small></div><span class="status pending">' + escapeHtml(item.account_status) + '</span></div></article>'
-      ).join('') : empty('Chưa có yêu cầu tài khoản','Yêu cầu từ thành viên sẽ hiển thị tại đây.'));
+      (accountRequests.length ? accountRequests.join('') : empty('Chưa có yêu cầu tài khoản','Yêu cầu từ thành viên sẽ hiển thị tại đây.'));
   }
 
   function adminVideoJobs() {
@@ -1284,6 +1302,38 @@
       } catch (error) { toast(error.message); }
       return;
     }
+    const accountStatusAction = event.target.closest('[data-code-account-status]');
+    if (accountStatusAction) {
+      const id = Number(accountStatusAction.dataset.id);
+      const status = accountStatusAction.dataset.codeAccountStatus;
+      try {
+        const result = await api('/api/admin/code-telegram/accounts/' + id, 'PATCH', {status});
+        toast(result.message || 'Đã cập nhật yêu cầu tài khoản.');
+        await renderPage();
+      } catch (error) { toast(error.message); }
+      return;
+    }
+    const providerCheck = event.target.closest('[data-provider-check]');
+    if (providerCheck) {
+      const id = Number(providerCheck.dataset.providerCheck);
+      try {
+        const result = await api('/api/admin/provider-registry/providers/' + id + '/check', 'POST', {});
+        toast(result.message || 'Đã kiểm tra cấu hình Environment.');
+        await renderPage();
+      } catch (error) { toast(error.message); }
+      return;
+    }
+    const providerDelete = event.target.closest('[data-provider-delete]');
+    if (providerDelete) {
+      const id = Number(providerDelete.dataset.providerDelete);
+      if (!window.confirm('Xóa cấu hình nhà cung cấp #' + id + ' khỏi Registry? Không xóa Environment hoặc dữ liệu giao dịch.')) return;
+      try {
+        const result = await api('/api/admin/provider-registry/providers/' + id, 'DELETE', {});
+        toast(result.message || 'Đã xóa cấu hình nhà cung cấp.');
+        await renderPage();
+      } catch (error) { toast(error.message); }
+      return;
+    }
     const providerCancel = event.target.closest('[data-provider-edit-cancel]');
     if (providerCancel) { state.adminData.editingProvider = null; await renderPage(); return; }
     const providerToggle = event.target.closest('[data-provider-toggle]');
@@ -1399,6 +1449,18 @@
         data.maintenanceMode = Boolean(form.querySelector('[name="maintenanceMode"]')?.checked);
         await api('/api/admin/provider-registry/services/' + encodeURIComponent(form.dataset.registryServiceForm), 'PATCH', data);
         toast('Đã cập nhật trạng thái dịch vụ.');
+        await renderPage();
+      } else if (form.dataset.registryServiceForm) {
+        data.enabled = Boolean(form.querySelector('[name="enabled"]')?.checked);
+        data.maintenanceMode = Boolean(form.querySelector('[name="maintenanceMode"]')?.checked);
+        await api('/api/admin/provider-registry/services/' + encodeURIComponent(form.dataset.registryServiceForm), 'PATCH', data);
+        toast('Đã cập nhật trạng thái dịch vụ.');
+        await renderPage();
+      } else if (form.dataset.codeAccountSuccess) {
+        data.status = 'completed';
+        data.chargeAmount = Number(data.chargeAmount);
+        await api('/api/admin/code-telegram/accounts/' + encodeURIComponent(form.dataset.codeAccountSuccess), 'PATCH', data);
+        toast('Đã hoàn tất tài khoản Code Telegram và ghi nhận phí thành công.');
         await renderPage();
       } else if (form.id === 'admin-provider-form') {
         const providerId = Number(form.dataset.providerId || 0);

@@ -1,13 +1,13 @@
 :root {
   --btn-primary-start: #315efb;
-  --btn-primary-end: #5b7fff;
-  --btn-success-start: #159b70;
-  --btn-success-end: #0d805e;
-  --btn-danger-start: #e45d73;
-  --btn-danger-end: #c83e58;
-  --btn-neutral-bg: #f4f6fb;
-  --btn-neutral-text: #43536e;
-  --btn-focus: rgba(49,94,251,.28);
+  --btn-primary-end: #4774f7;
+  --btn-success-start: #eaf8f1;
+  --btn-success-end: #dff4e9;
+  --btn-danger-start: #fff1f3;
+  --btn-danger-end: #ffe5e9;
+  --btn-neutral-bg: #f8faff;
+  --btn-neutral-text: #42516a;
+  --btn-focus: rgba(49,94,251,.18);
 }
 
 /* Bảng màu tập trung cho tất cả nút Website HENDY. Chỉnh token tại :root. */
@@ -42,9 +42,10 @@ button:disabled {
   border: 1px solid #d8e4ff;
 }
 .danger {
-  color: #fff;
-  background: linear-gradient(115deg,var(--btn-danger-start),var(--btn-danger-end));
-  box-shadow: 0 7px 15px rgba(217,62,102,.2);
+  color: #b83f57;
+  background: var(--btn-danger-start);
+  border: 1px solid #f2d7dd;
+  box-shadow: none;
 }
 .service-tile.g-blue { background: linear-gradient(135deg,#138af9,#3456e8); }
 .service-tile.g-violet { background: linear-gradient(135deg,#a347f5,#642cce); }
@@ -96,7 +97,7 @@ button.is-loading::after {
   border-radius: 50%; 
   animation: button-spin .7s linear infinite; 
 }
-button.is-success { background: linear-gradient(115deg,var(--btn-success-start),var(--btn-success-end)); color: #fff; }
+button.is-success { background: var(--btn-success-start); border-color:#cdebd9; color:#187650; }
 @keyframes button-spin { to { transform: rotate(360deg); } }
 
 /* ==========================================================================

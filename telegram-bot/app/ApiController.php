@@ -382,29 +382,6 @@ final class ApiController
         return self::response(['artifact' => $artifact, 'message' => 'Tệp đã vào vùng chờ kiểm duyệt; chưa được thực thi hoặc phát hành.'], 201);
     }
 
-    public function uploadAiCoverVoice(array $input, array $files): array
-    {
-        try {
-            $this->user = TelegramAuth::authenticateRequest();
-        } catch (Throwable $error) {
-            throw new HttpException(401, 'Yêu cầu xác thực Telegram hoặc phiên Admin hợp lệ.');
-        }
-        $this->requireAdmin();
-        try {
-            $voice = AiCoverService::saveVoice($input, $files, (string) $this->user['id']);
-        } catch (Throwable $error) {
-            throw new HttpException(400, $error->getMessage() ?: 'Không thể lưu preset AI Cover.');
-        }
-        $this->audit('ai_cover.voice.save', (string) ($voice['id'] ?? ''), [
-            'enabled' => (bool) ($voice['enabled'] ?? false),
-            'available' => (bool) ($voice['available'] ?? false),
-        ]);
-        return self::response([
-            'voice' => $voice,
-            'message' => 'Đã lưu preset và hồ sơ cấp phép. Hãy xác minh model bằng worker trước khi bật cho thành viên.',
-        ], 201);
-    }
-
     public function handle(string $method, string $path): array
     {
         if ($method === 'GET' && $path === '/api/health') {
@@ -1445,109 +1422,6 @@ final class ApiController
                 'maintenanceMode' => $service['maintenanceMode'],
             ]);
             return self::response(['service' => $service, 'message' => 'Đã cập nhật cờ quản lý dịch vụ.']);
-        }
-        if ($method === 'GET' && $path === '/api/admin/ai-media') {
-            return self::response(AiMediaService::adminSnapshot());
-        }
-        if (preg_match('#^/api/admin/ai-media/jobs/([0-9a-f-]{36})/retry$#i', $path, $jobMatch) && $method === 'POST') {
-            try {
-                $job = AiMediaService::retryJob($jobMatch[1]);
-            } catch (RuntimeException $error) {
-                throw new HttpException(409, $error->getMessage());
-            }
-            $this->audit('ai_media.job.retry', (string) $job['id'], ['jobType' => $job['job_type'], 'userId' => $job['user_id']]);
-            return self::response(['job' => $job, 'message' => 'Đã đưa tác vụ AI trở lại hàng chờ.']);
-        }
-        if ($method === 'PATCH' && $path === '/api/admin/ai-media') {
-            try {
-                $result = AiMediaService::setFeatures($this->body);
-            } catch (RuntimeException $error) {
-                throw new HttpException(409, $error->getMessage());
-            }
-            $this->audit('ai_media.settings.update', 'ai-studio', [
-                'enabled' => (bool) ($this->body['enabled'] ?? false),
-                'musicEnabled' => (bool) ($this->body['musicEnabled'] ?? false),
-                'imageEnabled' => (bool) ($this->body['imageEnabled'] ?? false),
-            ]);
-            return self::response(['aiMedia' => $result, 'message' => 'Đã lưu cấu hình AI Studio.']);
-        }
-        if ($method === 'GET' && $path === '/api/admin/multi-agent') {
-            return self::response(MultiAgentService::adminSnapshot());
-        }
-        if ($method === 'POST' && $path === '/api/admin/multi-agent/agents') {
-            try { $agent=MultiAgentService::createAgent($this->body,(string)$this->user['id']); }
-            catch(RuntimeException $error){throw new HttpException(400,$error->getMessage());}
-            catch(Throwable $error){throw new HttpException(409,'Không thể tạo Agent. Hãy kiểm tra Agent Key có bị trùng không.');}
-            $this->audit('multi_agent.agent.create',(string)$agent['agent_key'],['enabled'=>(bool)$agent['enabled']]);
-            return self::response(['agent'=>$agent,'message'=>'Đã tạo Agent mới.'],201);
-        }
-        if(preg_match('#^/api/admin/multi-agent/agents/([a-z][a-z0-9_]{1,63})$#',$path,$m)&&$method==='PATCH'){
-            try{$agent=MultiAgentService::saveAgent($m[1],$this->body,(string)$this->user['id']);}
-            catch(RuntimeException $error){throw new HttpException(400,$error->getMessage());}
-            $this->audit('multi_agent.agent.update',$m[1],['enabled'=>(bool)$agent['enabled']]);
-            return self::response(['agent'=>$agent,'message'=>'Đã cập nhật cấu hình Agent.']);
-        }
-        if($method==='POST'&&$path==='/api/admin/multi-agent/tasks'){
-            try{$task=MultiAgentService::createTask($this->body,(string)$this->user['id']);}
-            catch(RuntimeException $error){throw new HttpException(409,$error->getMessage());}
-            $this->audit('multi_agent.task.create',(string)$task['id'],['taskType'=>(string)$task['task_type']]);
-            return self::response(['task'=>$task,'message'=>'Đã đưa công việc vào Hub Điều phối.'],201);
-        }
-        if(preg_match('#^/api/admin/multi-agent/tasks/([0-9a-f-]{36})/(approve|reject|retry)$#i',$path,$m)&&$method==='POST'){
-            $id=strtolower($m[1]);$action=strtolower($m[2]);
-            try{
-                if($action==='approve')$task=MultiAgentService::approveTask($id,(string)$this->user['id'],(string)($this->body['note']??''));
-                elseif($action==='reject')$task=MultiAgentService::rejectTask($id,(string)$this->user['id'],(string)($this->body['note']??''));
-                else $task=MultiAgentService::retryTask($id,(string)$this->user['id']);
-            }catch(RuntimeException $error){throw new HttpException(409,$error->getMessage());}
-            $this->audit('multi_agent.task.'.$action,$id,['status'=>(string)$task['status']]);
-            return self::response(['task'=>$task,'message'=>$action==='approve'?'Đã ghi nhận phê duyệt.':($action==='reject'?'Đã từ chối bản nháp.':'Đã đưa công việc về hàng chờ.')]);
-        }
-
-        if ($method === 'GET' && $path === '/api/admin/ai-cover') {
-            return self::response(AiCoverService::adminSnapshot());
-        }
-        if ($method === 'PATCH' && $path === '/api/admin/ai-cover/settings') {
-            $enabled = $this->toBool($this->body['enabled'] ?? false);
-            try {
-                $result = AiCoverService::setServiceEnabled($enabled, (string) $this->user['id']);
-            } catch (RuntimeException $error) {
-                throw new HttpException(409, $error->getMessage());
-            }
-            $this->audit('ai_cover.service.toggle', 'ai-cover', ['enabled' => $enabled]);
-            return self::response(['aiCover' => $result, 'message' => $enabled ? 'Đã bật dịch vụ AI Cover.' : 'Đã tạm tắt dịch vụ AI Cover.']);
-        }
-        if (preg_match('#^/api/admin/ai-cover/voices/([a-z0-9][a-z0-9_-]{1,47})$#', $path, $voiceMatch) && $method === 'PATCH') {
-            $enabled = $this->toBool($this->body['enabled'] ?? false);
-            try {
-                AiCoverService::setVoiceEnabled($voiceMatch[1], $enabled, (string) $this->user['id']);
-            } catch (RuntimeException $error) {
-                throw new HttpException(400, $error->getMessage());
-            }
-            $this->audit('ai_cover.voice.toggle', $voiceMatch[1], ['enabled' => $enabled]);
-            return self::response([
-                'success' => true,
-                'message' => $enabled ? 'Đã bật trạng thái bán preset. Hệ thống vẫn yêu cầu kiểm tra khả dụng gần đây.' : 'Đã tắt preset AI Cover.',
-            ]);
-        }
-        if (preg_match('#^/api/admin/ai-cover/voices/([a-z0-9][a-z0-9_-]{1,47})/verify$#', $path, $voiceMatch) && $method === 'POST') {
-            try {
-                $result = AiCoverService::verifyVoice($voiceMatch[1]);
-            } catch (RuntimeException $error) {
-                throw new HttpException(409, $error->getMessage());
-            }
-            $this->audit('ai_cover.voice.verify', $voiceMatch[1], ['available' => (bool) ($result['available'] ?? false)]);
-            return self::response(['voice' => $result, 'message' => $result['message'] ?? 'Đã kiểm tra preset.']);
-        }
-        if (preg_match('#^/api/admin/ai-cover/jobs/([0-9a-f-]{36})/retry$#i', $path, $jobMatch) && $method === 'POST') {
-            try {
-                $job = AiCoverService::retryJob($jobMatch[1], (string) $this->user['id']);
-            } catch (RuntimeException $error) {
-                throw new HttpException(409, $error->getMessage());
-            }
-            $this->notify((string) $job['telegram_user_id'], 'Tác vụ AI Cover ' . substr((string) $job['id'], 0, 8) . ' đã được đưa lại vào hàng chờ.');
-            $this->audit('ai_cover.job.retry', $jobMatch[1], []);
-            return self::response(['job' => $job, 'message' => 'Đã đưa tác vụ AI Cover trở lại hàng chờ.']);
         }
         if ($method === 'GET' && $path === '/api/admin/code-telegram') {
             $sources = Database::all(

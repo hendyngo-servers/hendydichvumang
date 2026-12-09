@@ -465,6 +465,8 @@
       const icon = node.textContent.trim();
       if (!animated.includes(icon)) return;
       node.classList.add('animated-icon');
+      const iconMotion = {'⚙️':'icon-spin','⚡':'icon-flash','🎟️':'icon-flash','🚀':'icon-rocket','🎁':'icon-bounce','💳':'icon-swing','🧰':'icon-swing','🎛️':'icon-swing','🎬':'icon-pulse','🗣️':'icon-wave','🧑‍💻':'icon-tech'};
+      node.classList.add(iconMotion[icon] || '');
       node.dataset.icon = icon;
     });
     const selectors = '.app-banner b,.section-head h3,.section-head h4,.admin-heading h2,.admin-heading h1,.page-title h1,.card > b';
@@ -478,6 +480,8 @@
       if (!icon) return;
       const span = document.createElement('span');
       span.className = 'animated-icon';
+      const iconMotion = {'⚙️':'icon-spin','⚡':'icon-flash','🎟️':'icon-flash','🚀':'icon-rocket','🎁':'icon-bounce','💳':'icon-swing','🧰':'icon-swing','🎛️':'icon-swing','🎬':'icon-pulse','🗣️':'icon-wave','🧑‍💻':'icon-tech'};
+      span.classList.add(iconMotion[icon] || '');
       span.dataset.icon = icon;
       span.textContent = icon;
       textNode.replaceWith(document.createTextNode(leading),span,document.createTextNode(remainder.slice(icon.length)));

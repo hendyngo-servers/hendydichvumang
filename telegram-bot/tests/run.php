@@ -22,7 +22,6 @@ require dirname(__DIR__) . '/app/SystemWebService.php';
 require dirname(__DIR__) . '/app/OperationsService.php';
 require dirname(__DIR__) . '/app/MatchmakingService.php';
 require dirname(__DIR__) . '/app/ProxyService.php';
-require dirname(__DIR__) . '/app/MultiAgentService.php';
 
 use Hendy\VideoJobService;
 use Hendy\CodeTelegramService;
@@ -35,7 +34,6 @@ use Hendy\ProductReadinessService;
 use Hendy\ServiceReadinessService;
 use Hendy\ProviderRegistryService;
 use Hendy\SourceControlService;
-use Hendy\MultiAgentService;
 
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
@@ -101,26 +99,15 @@ $assert(str_contains($databaseRunnerSource, 'beginTransaction()') && str_contain
 $assert(str_contains($migrationCliSource, '$apply = in_array(\'--apply\', $argv, true)') && str_contains($migrationCliSource, '--expect-database=') && str_contains($migrationCliSource, 'MIGRATION_DATABASE_URL') && str_contains($migrationCliSource, 'DRY RUN'), 'Migration CLI defaults to a read-only dry-run and requires an explicit expected database before apply');
 $assert(str_contains($databaseDoctorSource, 'Database::migrationPlan()') && str_contains($databaseDoctorSource, 'READ ONLY') && !str_contains($databaseDoctorSource, 'Database::migrate('), 'Database doctor is read-only and never applies schema changes');
 $assert(str_contains($startupScriptSource, 'RUN_MIGRATIONS_ON_START:-false') && str_contains($startupScriptSource, 'local|development|test') && str_contains($startupScriptSource, 'Chỉ cho phép tự động migration trong môi trường local/development/test'), 'Render production/staging startup refuses automatic DDL; only local, development and test may opt in');
-$assert(str_contains($startupScriptSource, 'if php bin/multi-agent-preflight.php; then') && str_contains($startupScriptSource, 'Bot/API vẫn tiếp tục'), 'a disabled or misconfigured optional Multi-Agent worker cannot prevent the main Bot/API service from starting');
+$assert(!str_contains($startupScriptSource, 'AI_MEDIA_QUEUE_ENABLED') && !str_contains($startupScriptSource, 'AI_COVER_WORKER_ENABLED') && !str_contains($startupScriptSource, 'MULTI_AGENT_ENABLED'), 'retired AI and Multi-Agent workers are not started by the production container');
 $assert(str_contains($startupScriptSource, 'MIGRATION_EXPECTED_DATABASE') && str_contains($startupScriptSource, '--expect-database=') && str_contains($startupScriptSource, 'MIGRATION_DATABASE_URL'), 'Non-production startup migration requires a confirmed DB name and a dedicated migration URL');
 $assert(!str_contains($configValidatorSource, "TelegramAuth::token('secondary')") && str_contains($configValidatorSource, 'một bot chính (BOT1_TOKEN)') && str_contains($configValidatorSource, 'BOT2 cũ'), 'Configuration validator matches the one-bot deployment and warns about unused legacy BOT2 settings');
 $assert(str_contains($providerRegistrySource, "'schemaReady' => false") && str_contains($providerRegistrySource, 'requireSchemaReady') && str_contains($providerRegistrySource, 'Thiếu bảng:'), 'Provider Registry returns an actionable schema-not-ready state and guards writes until migration');
 $assert(str_contains($providerRegistryUiSource, 'Database chưa sẵn sàng cho Provider Registry') && str_contains($providerRegistryUiSource, 'missingTables'), 'Admin dashboard explains which Provider Registry tables are missing');
 $assert(str_contains($providerRegistrySource, 'catch (\\Throwable $error)') && str_contains($providerRegistrySource, 'provider-registry-access-control'), 'Missing registry tables cannot crash normal member API access');
-$multiAgentSource=file_get_contents(dirname(__DIR__).'/app/MultiAgentService.php');
-$assert(MultiAgentService::workflowForTaskType('content')===['research','content'],'content work is handed from Research to Content');
-$assert(MultiAgentService::workflowForTaskType('video')===['research','content','video'],'video workflow flows through specialist agents');
-$assert(MultiAgentService::workflowForTaskType('support')===['support'],'support task uses the support specialist');
-$assert(MultiAgentService::workflowForTaskType('custom','my_agent')===['my_agent'],'custom task can select a specialist');
-$assert(MultiAgentService::isValidAgentKey('content_agent')&&!MultiAgentService::isValidAgentKey('../admin'),'Agent keys reject unsafe identifiers');
-$assert(MultiAgentService::validModelName('gpt-6.2-astra')&&!MultiAgentService::validModelName('model name with spaces'),'model override accepts only safe model IDs');
-$invalidWorkflow=false;try{MultiAgentService::workflowForTaskType('unknown');}catch(RuntimeException){$invalidWorkflow=true;}
-$assert($invalidWorkflow,'unknown Multi-Agent workflow is rejected');
-$assert(str_contains($multiAgentSource,"'tool_choice'=>'none'")&&str_contains($multiAgentSource,"'store'=>false"),'Multi-Agent request disables tool execution and response storage');
-$assert(str_contains($multiAgentSource,"status='awaiting_approval'")&&str_contains($multiAgentSource,'task.approved')&&str_contains($multiAgentSource,'task.rejected'),'Multi-Agent output requires human approval');
-$assert(str_contains($multiAgentSource,'FOR UPDATE OF t SKIP LOCKED')&&str_contains($multiAgentSource,'recoverStaleTasks'),'worker uses collision-safe queue claims and stale-task recovery');
 $migrationFiles = glob(dirname(__DIR__) . '/database/migrations/*.sql') ?: [];
 $assert(count($migrationFiles) >= 9, 'All additive SQL migrations are included in the migration directory');
+$assert(is_file(dirname(__DIR__) . '/database/migrations/20261113_ai_cover.sql') && is_file(dirname(__DIR__) . '/database/migrations/20261113_ai_media.sql') && is_file(dirname(__DIR__) . '/database/migrations/20261120_multi_agent_control_center.sql'), 'Historical AI migrations remain present for checksum and production data compatibility');
 foreach ($migrationFiles as $migrationFile) {
     $migrationSql = (string) file_get_contents($migrationFile);
     $migrationName = basename($migrationFile);
@@ -176,7 +163,7 @@ try {
 } catch (RuntimeException) { $invalidPriorityRejected = true; }
 $assert($invalidPriorityRejected, 'Provider Registry giới hạn độ ưu tiên trong khoảng 0–10.000');
 $providerSource = file_get_contents(dirname(__DIR__) . '/app/ProviderRegistryService.php');
-$assert(str_contains($providerSource, 'AI_COVER_WORKER_URL') && str_contains($providerSource, 'VIDEO_PROCESSOR_URL') && str_contains($providerSource, 'validHttpsEndpoint'), 'Worker endpoint được kiểm tra qua HTTPS URL và Environment theo adapter');
+$assert(str_contains($providerSource, 'VIDEO_PROCESSOR_URL') && str_contains($providerSource, 'validHttpsEndpoint') && !str_contains($providerSource, 'AI_COVER_WORKER_URL'), 'Provider Registry validates active video worker endpoints and excludes retired AI workers');
 $invalidProviderUrlRejected = false;
 try {
     ProviderRegistryService::validateProviderInput([
@@ -215,8 +202,6 @@ $assert(str_contains($telegramAuthSource, 'ON CONFLICT (bot_key) DO UPDATE SET')
 $assert(!str_contains($telegramAuthSource, 'pg_advisory_xact_lock'), 'webhook/session secret startup does not rely on multi-statement advisory-lock transactions');
 $assert(str_contains($telegramAuthSource, 'char_length(telegram_webhook_secrets.secret_value) BETWEEN 32 AND 256') && str_contains($telegramAuthSource, 'secret_value !~'), 'PostgreSQL-safe secret validation combines character allowlist and length bounds');
 $assert(str_contains($schemaSource, 'CREATE TABLE IF NOT EXISTS website_session_secrets'), 'database schema creates the website session secret table used by authentication');
-$aiCoverSource = file_get_contents(dirname(__DIR__) . '/app/AiCoverService.php');
-$assert(str_contains($aiCoverSource, 'public static function runtimeEnabled()') && str_contains($aiCoverSource, 'public static function setServiceEnabled') && str_contains($aiCoverSource, 'hasReadyVoice()') && str_contains($aiCoverSource, 'voiceReady'), 'AI Cover member access requires a recent licensed preset and an Admin runtime toggle');
 $assert(TelegramLink::normalize('https://t.me/HendySupportGroup') === 'https://t.me/HendySupportGroup', 'chấp nhận liên kết Telegram HTTPS hợp lệ');
 $assert(TelegramLink::normalize('https://t.me/+Invite_Code-123') === 'https://t.me/+Invite_Code-123', 'chấp nhận liên kết mời Telegram');
 $assert(TelegramLink::normalize('http://t.me/HendySupportGroup') === '', 'từ chối liên kết Telegram không HTTPS');
@@ -225,8 +210,8 @@ $assert(TelegramLink::normalize('https://user@t.me/HendySupportGroup') === '', '
 $assert(TelegramLink::normalize('https://t.me/hendy_cyber_bot?start=old') === 'https://t.me/hendy_cyber_bot', 'chuẩn hóa public URL bot và loại query có sẵn');
 $assert(TelegramLink::normalize('https://example.com/hendy_cyber_bot') === '', 'từ chối URL public bot ngoài Telegram');
 
-$assert(array_column(BotMenuDefinition::ITEMS, 'action') === ['live','tools','codes','otp','proxy','vip','customer','vietsub','gift','ref','ai-features'], 'menu chính giữ các dịch vụ được chọn và thêm Trung tâm khách hàng HENDY');
-$assert(BotMenuDefinition::LAYOUT === [['live','tools'],['codes'],['otp','proxy'],['vip'],['customer'],['vietsub','gift'],['ref','ai-features']], 'layout menu chính so le 2-1 và đặt Trung tâm khách hàng HENDY riêng một hàng');
+$assert(array_column(BotMenuDefinition::ITEMS, 'action') === ['live','tools','codes','otp','proxy','vip','customer','vietsub','gift','ref'], 'menu chính chỉ đăng ký các dịch vụ đang được duy trì');
+$assert(BotMenuDefinition::LAYOUT === [['live','tools'],['codes'],['otp','proxy'],['vip'],['customer'],['vietsub','gift'],['ref']], 'layout menu chính so le 2-1 và không còn hàng AI');
 $assert(!array_intersect(['matchmaking','orders','history','home'], array_column(BotMenuDefinition::ITEMS, 'action')), 'bốn nút Ghép đôi, Đơn hàng, Lịch sử và Menu chính không xuất hiện trên menu gốc');
 $assert(in_array('customer', array_column(BotMenuDefinition::ITEMS, 'action'), true), 'Trung tâm khách hàng HENDY được đăng ký trên menu gốc');
 $styles = array_column(BotMenuDefinition::ITEMS, 'style');
@@ -254,7 +239,7 @@ $parsedCodeTelegram = CodeTelegramService::extractCandidates("Mã khuyến mãi:
 $assert(in_array('HENDY2026', $parsedCodeTelegram, true) && in_array('TELE2026', $parsedCodeTelegram, true) && in_array('FREE999', $parsedCodeTelegram, true), 'Code Telegram extracts Vietnamese promo, Telegram and English promo codes');
 $assert(count($parsedCodeTelegram) === count(array_unique($parsedCodeTelegram)), 'Code Telegram parser removes duplicate candidates from the same message');
 $assert(str_contains($botServiceSource, 'code-telegram:recent') && str_contains($botServiceSource, 'case \'code_telegram_search\':' ) && str_contains($botServiceSource, 'CodeTelegramService::ingestChannelPost'), 'Bot menu supports Code Telegram browse, search and channel ingestion');
-$assert(str_contains($botServiceSource, "case 'ai-cover':") && str_contains($botServiceSource, 'showAiCoverMenu($chatId, $userId)'), 'AI Cover submenu button dispatches to the licensed preset flow');
+$assert(!str_contains($botServiceSource, 'AiCoverService') && !str_contains($botServiceSource, 'AiMediaService') && !str_contains($botServiceSource, 'ai-cover'), 'Telegram Bot runtime no longer exposes AI commands or handlers');
 $assert(str_contains($botServiceSource, 'showMatchmakingMenu') && str_contains($botServiceSource, 'matchmaking-join-ranked') && str_contains($botServiceSource, 'matchmaking_result'), 'Telegram menu connects matchmaking queue, accept/decline, score confirmation and ranking');
 $assert(str_contains($botServiceSource, 'showUpcomingServices') && str_contains($botServiceSource, 'member:matchmaking') && str_contains($botServiceSource, 'member:vietsub') && str_contains($botServiceSource, 'member:history'), 'upcoming services hub exposes functional actions instead of a dead-end notice');
 $assert(str_contains($botServiceSource, 'ProductReadinessService::sqlPredicate()'), 'Telegram product list and order paths require supplier/source readiness');
@@ -316,37 +301,7 @@ $assert(str_contains($schemaSource, 'ON website_session_secrets, legacy_login_ti
 $assert(str_contains($telegramAuthSource, 'SELECT secret_value FROM website_session_secrets WHERE bot_key = ?') && str_contains($telegramAuthSource, 'if (is_string($existing)') && str_contains($telegramAuthSource, 'ON CONFLICT (bot_key) DO UPDATE'), 'Website session signing key is read without a write on every API request and is created atomically when missing');
 
 
-$aiCoverSource = file_get_contents(dirname(__DIR__) . '/app/AiCoverService.php');
-$aiCoverStorageSource = file_get_contents(dirname(__DIR__) . '/app/NeonStorage.php');
-$aiCoverFunctionSource = file_get_contents(dirname(__DIR__, 2) . '/neon-functions/hendystorage/index.mjs');
-$aiCoverPublicRouterSource = file_get_contents(dirname(__DIR__) . '/public/index.php');
-$aiCoverMigration = file_get_contents(dirname(__DIR__) . '/database/migrations/20261113_ai_cover.sql');
-$aiCoverWorker = file_get_contents(dirname(__DIR__) . '/bin/ai-cover-dispatcher.php');
-$aiCoverStartup = file_get_contents(dirname(__DIR__) . '/docker/start.sh');
-$aiCoverEnvExample = file_get_contents(dirname(__DIR__) . '/.env.example');
-$assert(str_contains($aiCoverSource, 'function dispatchOnce') && str_contains($aiCoverSource, 'function completeFromWorker') && str_contains($aiCoverSource, 'function verifyVoice'), 'AI Cover has a real worker dispatch, signed completion callback and preset validation flow');
-$assert(str_contains($aiCoverSource, 'X-Hendy-AI-Cover-Signature') && str_contains($aiCoverSource, 'provider_job_id') && str_contains($aiCoverSource, 'ai-cover/results/'), 'AI Cover worker requests/callbacks are HMAC signed and output objects are scoped per job');
-$assert(str_contains($aiCoverStorageSource, '/ai-cover/presign') && str_contains($aiCoverStorageSource, 'presignedUploadRequest') && str_contains($aiCoverFunctionSource, '/ai-cover/presign'), 'AI Cover audio/model storage uses the private AI Cover signing endpoint');
-$assert(str_contains($schemaSource, 'provider_job_id VARCHAR(160)') && str_contains($aiCoverMigration, 'ADD COLUMN IF NOT EXISTS provider_job_id'), 'AI Cover schema tracks external inference job identifiers additively');
-$assert(str_contains($adminDashboardSource, 'data-admin-tab="ai-cover"') && str_contains($adminDashboardSource, 'adminAiCover()') && str_contains($adminDashboardSource, 'admin-ai-cover-voice-form'), 'Admin Dashboard manages AI Cover licensing, models, voice verification and jobs');
-$assert(str_contains($apiControllerSource, '/api/admin/ai-cover') && str_contains($aiCoverPublicRouterSource, '/complete') && str_contains($aiCoverPublicRouterSource, 'uploadAiCoverVoice'), 'AI Cover Admin APIs and multipart/callback routes are connected to the backend');
-$assert(str_contains($aiCoverWorker, 'AiCoverService::dispatchOnce') && str_contains($aiCoverStartup, 'php bin/ai-cover-dispatcher.php') && str_contains($aiCoverEnvExample, 'AI_COVER_WORKER_ENABLED=false'), 'AI Cover dispatcher is optional and remains disabled until its real HTTPS worker is configured');
-$assert(str_contains($telegramApiSource, 'BOT_HOME_PHOTO_ALLOWED_HOSTS') && str_contains($telegramApiSource, 'sendPhotoFile') && str_contains($telegramApiSource, 'CURLOPT_SSL_VERIFYPEER'), 'banner download validates HTTPS host, MIME and uploads bytes securely');
-$aiServiceSource = file_get_contents(dirname(__DIR__) . '/app/AiMediaService.php');
-$aiMediaMigration = file_get_contents(dirname(__DIR__) . '/database/migrations/20261113_ai_media.sql');
-$assert(str_contains($aiMediaMigration, 'CREATE TABLE IF NOT EXISTS ai_media_jobs') && str_contains($aiMediaMigration, 'GRANT SELECT, INSERT, UPDATE, DELETE ON ai_media_jobs TO hendy_bot_app') && str_contains($schemaSource, 'GRANT SELECT, INSERT, UPDATE, DELETE ON ai_media_jobs TO hendy_bot_app'), 'AI Studio queue has a repeatable migration and runtime database privileges');
-$assert(str_contains($aiServiceSource, 'public static function readiness()') && str_contains($aiServiceSource, 'public static function setFeatures') && str_contains($aiServiceSource, 'ai_media_music_enabled') && str_contains($aiServiceSource, 'ai_media_image_enabled'), 'AI Studio has readiness checks and separate Music/Image runtime flags');
-$assert(str_contains($aiServiceSource, "WHERE status='queued' AND ((job_type='music'") && str_contains($aiServiceSource, 'featureEnabled'), 'AI worker only claims jobs for features enabled by both runtime settings and provider secrets');
-$assert(str_contains($aiServiceSource, 'public static function retryJob') && str_contains($aiServiceSource, 'private static function recoverStaleJobs') && str_contains($aiServiceSource, 'COALESCE(claimed_at, updated_at)') && str_contains($aiServiceSource, 'attempts >= 3'), 'AI Studio recovers worker-crash jobs and safely limits stale retries');
-$assert(str_contains($apiControllerSource, '/api/admin/ai-media/jobs/') && str_contains($apiControllerSource, 'AiMediaService::retryJob') && str_contains($apiControllerSource, "ai_media.job.retry"), 'Admin API can retry a failed AI Studio job and audit the action');
-$assert(str_contains($adminDashboardSource, 'data-ai-media-retry') && str_contains($adminDashboardSource, '/api/admin/ai-media/jobs/'), 'Admin Dashboard exposes a retry action for failed AI Studio jobs');
-$assert(str_contains($apiControllerSource, '/api/admin/ai-media') && str_contains($apiControllerSource, '/api/admin/ai-cover/settings') && str_contains($adminDashboardSource, 'data-admin-tab="ai-media"') && str_contains($adminDashboardSource, 'adminAiMedia()'), 'Admin Dashboard can manage AI Studio and AI Cover service access');
 $assert(str_contains($apiControllerSource, '$operation = OperationsService::forBot($this->botKey)') && str_contains($apiControllerSource, "strtoupper(\$method) !== 'GET'") && str_contains($apiControllerSource, "'operations' => " . '$operation'), 'maintenance mode blocks customer API mutations while reporting operational status in bootstrap');
-$assert(str_contains($aiServiceSource, 'AI_MEDIA_QUEUE_ENABLED') && str_contains($aiServiceSource, 'ELEVENLABS_API_KEY') && str_contains($aiServiceSource, 'OPENAI_API_KEY'), 'AI generation uses server-side secrets and an explicit queue toggle');
-$assert(str_contains($botServiceSource, "case 'ai-features':") && str_contains($botServiceSource, 'private function showAiFeaturesMenu') && str_contains($botServiceSource, "'member:music-ai'") && str_contains($botServiceSource, "'member:image-ai'") && str_contains($botServiceSource, "'member:ai-cover'"), 'menu TÍNH NĂNG AI mở đủ ba công cụ AI');
-$assert(str_contains($botServiceSource, "'infrastructureReady'") && str_contains($botServiceSource, 'Worker chưa cấu hình') && str_contains($botServiceSource, 'preset được cấp phép'), 'AI submenu explains why a feature is not yet ready without exposing provider secrets');
-$assert(str_contains($botServiceSource, 'private function startAiMusic') && str_contains($botServiceSource, 'private function startAiImage') && str_contains($botServiceSource, 'private function handleAiImagePhoto') && str_contains($botServiceSource, "case 'ai_music_prompt':") && str_contains($botServiceSource, "case 'ai_image_prompt':"), 'AI Music and Image prompts connect to real job queue handlers');
-$assert(str_contains($botServiceSource, '/cancel(?:@') && str_contains($botServiceSource, 'aifeatures'), 'Bot supports /cancel and /ai shortcuts for pending prompts and AI submenu');
 $welcomeStart = strpos($botServiceSource, '$lines = [', strpos($botServiceSource, 'private function sendHome'));
 $welcomeEnd = $welcomeStart === false ? false : strpos($botServiceSource, '];', $welcomeStart);
 $welcomeBlock = ($welcomeStart !== false && $welcomeEnd !== false) ? substr($botServiceSource, $welcomeStart, $welcomeEnd - $welcomeStart) : '';
@@ -385,7 +340,7 @@ $assert(!str_contains($adminUiSource, 'telegram-web-app.js'), 'Admin không tả
 $assert(str_contains($adminUiSource, 'value="inline_keyboard"'), 'trình quản lý menu chỉ lưu Inline Keyboard');
 $assert(str_contains($adminUiSource, 'name="hendy-build" content="2026.11.26.1"') && str_contains($adminUiSource, '--primary:#ff315d'), 'Admin có release marker và giao diện HENDY đỏ đen');
 $assert(str_contains($adminUiSource, 'data-admin-tab="operations"') && str_contains($adminUiSource, 'adminOperations()'), 'Admin có bảng điều khiển bảo trì/nâng cấp cho từng bot');
-$assert(str_contains($adminUiSource, 'data-admin-tab="ai-media"') && str_contains($adminUiSource, 'adminAiMedia()') && str_contains($adminUiSource, 'data-ai-cover-service') && str_contains($adminUiSource, '/api/admin/ai-media'), 'Admin có bảng AI Studio và công tắc dịch vụ AI Cover');
+$assert(!str_contains($adminUiSource, 'data-admin-tab="ai-media"') && !str_contains($adminUiSource, 'data-admin-tab="ai-cover"') && !str_contains($adminUiSource, 'multi-agent') && !str_contains($adminUiSource, 'AI Studio'), 'Admin không còn các trang và handlers AI/Multi-Agent');
 $assert(str_contains($adminUiSource, 'data-admin-tab="proxy"') && str_contains($adminUiSource, 'adminProxy()'), 'Admin có trang quản lý HomeProxy');
 $assert(str_contains($adminUiSource, 'homeproxy-connect-form') && str_contains($adminUiSource, 'data-homeproxy-action="check"') && str_contains($adminUiSource, 'data-homeproxy-action="rotate"'), 'Mini App có luồng kết nối, kiểm tra và xoay IP HomeProxy');
 $landingUiSource = file_get_contents(dirname(__DIR__, 2) . '/website/public/index.html');
@@ -433,7 +388,7 @@ $assert(!str_contains($renderSource, 'BOT2_TOKEN') && str_contains($renderSource
 $assert(!str_contains($envManifest, 'BOT2_TOKEN') && !str_contains($envManifest, 'BOT2_PUBLIC_URL') && !str_contains($envManifest, 'TELEGRAM_SECOND_WEBHOOK_SECRET'), 'runtime environment manifest contains no secondary-bot credentials');
 $assert(str_contains($renderSource, 'HOMEPROXY_ENCRYPTION_KEY') && str_contains($envManifest, 'HOMEPROXY_ENCRYPTION_KEY'), 'HomeProxy encryption secret remains documented in Blueprint and env manifest');
 $assert(str_contains($renderSource, 'RUN_MIGRATIONS_ON_START') && str_contains($renderSource, 'value: "false"') && str_contains($renderSource, 'VIDEO_WORKER_ENABLED'), 'production keeps DDL outside the Bot runtime while documenting the optional video worker');
-$assert(str_contains($renderSource, 'VIDEO_WORKER_ENABLED') && str_contains($envManifest, 'VIDEO_WORKER_ENABLED') && str_contains($envManifest, 'ELEVENLABS_API_KEY'), 'environment manifest documents the optional video worker and AI music provider credential name');
+$assert(str_contains($renderSource, 'VIDEO_WORKER_ENABLED') && str_contains($envManifest, 'VIDEO_WORKER_ENABLED') && !str_contains($envManifest, 'OPENAI_API_KEY') && !str_contains($envManifest, 'ELEVENLABS_API_KEY'), 'environment manifest documents active workers without retired AI provider credentials');
 
 $assert(str_contains($runtimeWorkflow, 'working-directory: telegram-bot') && str_contains($runtimeWorkflow, 'composer test'), 'monorepo CI runs Bot tests from the isolated application directory');
 $assert(str_contains($sitemapSource, 'hendydichvumang-szad.onrender.com') && str_contains($robotsSource, 'hendydichvumang-szad.onrender.com'), 'sitemap and robots reference the new Static Site hostname');
@@ -474,8 +429,8 @@ $navStart = strpos($releaseUiSource, '<nav class="sidebar-menu"');
 $navEnd = $navStart === false ? false : strpos($releaseUiSource, '</nav>', $navStart);
 $adminNavigation = ($navStart !== false && $navEnd !== false) ? substr($releaseUiSource, $navStart, $navEnd - $navStart) : '';
 preg_match_all('/data-admin-tab="([a-z0-9-]+)"/', $adminNavigation, $adminNavMatches);
-$expectedAdminTabs = ['overview','users','orders','payments','products','store-releases','service-readiness','provider-registry','tickets','vouchers','giftcodes','bot-menus','runtime','operations','proxy','modules','source-control','video-jobs','code-telegram','ai-media','ai-cover','multi-agent','settings','audit'];
-$assert(count($adminNavMatches[1]) === count($expectedAdminTabs) && count(array_unique($adminNavMatches[1])) === count($expectedAdminTabs) && array_diff($expectedAdminTabs, $adminNavMatches[1]) === [], 'Admin compact sidebar keeps all 24 functional navigation destinations exactly once');
+$expectedAdminTabs = ['overview','users','orders','payments','products','store-releases','service-readiness','provider-registry','tickets','vouchers','giftcodes','bot-menus','runtime','operations','proxy','modules','source-control','video-jobs','code-telegram','settings','audit'];
+$assert(count($adminNavMatches[1]) === count($expectedAdminTabs) && count(array_unique($adminNavMatches[1])) === count($expectedAdminTabs) && array_diff($expectedAdminTabs, $adminNavMatches[1]) === [], 'Admin compact sidebar keeps all 21 active navigation destinations exactly once');
 $assert(str_contains($releaseUiSource, '<details class="nav-group"') && str_contains($releaseUiSource, 'hendy-admin-modern-layout'), 'Admin navigation uses grouped collapsible sections and a unified modern layout');
 $assert(str_contains($releaseUiSource, 'group.open = true') && str_contains($releaseUiSource, 'item.dataset.adminTab === state.adminTab'), 'Admin automatically expands the section containing a tab opened from an in-page shortcut');
 $assert(str_contains($releaseUiSource, 'HENDY APP STORE · RELEASE STUDIO') && str_contains($releaseUiSource, 'data-admin-tab="store-releases"') && str_contains($releaseUiSource, 'function adminStoreReleases()') && str_contains($releaseUiSource, 'store-release-upload-form') && str_contains($releaseUiSource, 'data-store-release-publish') && str_contains($releaseUiSource, '/release-upload') && str_contains($releaseUiSource, "'Authorization':'tma ' + initData"), 'Admin has a dedicated authenticated App Store Release Studio with upload, publish and hide controls');

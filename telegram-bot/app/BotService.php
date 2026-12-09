@@ -3118,9 +3118,9 @@ final class BotService
 
     private static function plainMenuText(string $value): string
     {
-        $plain = preg_replace('/[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\x{FE0E}\\x{FE0F}\\x{200D}]/u', '', $value);
+        $plain = preg_replace('/[\p{Extended_Pictographic}\p{Regional_Indicator}\x{FE0E}\x{FE0F}\x{200D}]/u', '', $value);
         $plain = is_string($plain) ? $plain : $value;
-        $collapsed = preg_replace('/\\s+/u', ' ', $plain);
+        $collapsed = preg_replace('/\s+/u', ' ', $plain);
         return trim(is_string($collapsed) ? $collapsed : $plain);
     }
 

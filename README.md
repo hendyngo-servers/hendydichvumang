@@ -16,13 +16,11 @@ The clean hostname `https://hendydichvumang.onrender.com` currently resolves to 
 
 Everything under `website/public/` is public static content: HTML, CSS, JavaScript, SVG, robots, sitemap and legal pages. It does not connect to PostgreSQL, process payments, or contain Bot credentials.
 
-The /dich-vu/ page adapts the service-company content from the supplied bundles1.zip into the HENDY design system. The original Webcard PHP form handler, placeholder Berlin identity/contact details and redundant vendor bundle were not copied to the public site. Project enquiries are routed to the configured Telegram Bot; no public PHP endpoint is required.
-
 The App Store's separated frontend/API/security boundary, versioned API contract, release validation rules and Render deployment constraints are documented in [docs/APP-STORE-REBUILD.md](docs/APP-STORE-REBUILD.md).
 
 Platform-specific binary uploads, private source archives, Admin release procedures and Windows/Android/iOS signing requirements are documented in [docs/APP-STORE-DISTRIBUTION-GUIDE.md](docs/APP-STORE-DISTRIBUTION-GUIDE.md).
 
-Public tabs: Trang chủ, App Store, Dịch vụ mạng, AI Studio, Code Telegram, Giới thiệu. The public navigation intentionally does not expose "Trung tâm khách hàng".
+Public tabs: Trang chủ, App Store, Mini App. The public site does not expose internal Admin or source-code controls.
 
 ## Telegram Bot
 
@@ -38,7 +36,7 @@ The Admin Dashboard is a browser-first control plane protected by the Telegram A
 - Member accounts and linked accounts, manual wallet adjustments with audit entries, orders, deposit approvals, customer tickets and vouchers.
 - Product/catalog editing, Giftcode, Bot menu labels/descriptions/styles, shared configuration and community links.
 - Bot operations: normal mode, maintenance, upgrade window, scheduled end time and operator message. Admin accounts remain able to enter during maintenance.
-- HomeProxy enable/disable, encrypted member key management, video/Code Telegram job operations, module review, AI Studio controls and AI Cover licensed-preset management.
+- HomeProxy enable/disable, encrypted member key management, video/Code Telegram job operations, module review, routine service and module controls.
 - Audit log for administrative changes.
 
 Do not use a manual wallet adjustment as a substitute for payment reconciliation. Deposit requests must be matched to bank evidence before approval.

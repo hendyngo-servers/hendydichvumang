@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="hendy-build" content="2026.12.09.2">
+  <meta name="hendy-build" content="2026.12.09.3">
   <meta name="theme-color" content="#f4f6fb">
   <meta name="description" content="HENDY Commerce Workspace — không gian vận hành sản phẩm, ứng dụng và dịch vụ số.">
   <title>HENDY ADMIN · CONTROL CENTER</title>
@@ -288,8 +288,42 @@
       .two-col,.service-grid{grid-template-columns:1fr}
       .record-top{flex-direction:column}
     }
+
+    /* Final light design system: one surface language across every Admin tab. */
+    :root{
+      color-scheme:light;
+      --bg-color:#f8faff;--panel-bg:#ffffff;--panel-border:#e5eaf2;
+      --text-main:#182338;--text-muted:#6e7a90;--ink:#182338;--muted:#6e7a90;--line:#e5eaf2;
+      --surface:#ffffff;
+    }
+    body.hendy-admin-modern-layout,.hendy-admin-shell{background:#f8faff!important;color:#182338!important}
+    .card,.record,.stat,.notice,.empty,.form,.source-panel,.panel,.chart-card,.shortcut-card{
+      color:#182338!important;background:#ffffff!important;border-color:#e5eaf2!important;
+    }
+    .card,.record,.stat,.source-panel{box-shadow:0 3px 12px rgba(24,35,56,.035)!important}
+    .card b,.record b,.stat b,.section-head h3,.section-head h4{color:#182338!important}
+    .card p,.record p,.muted,.record small,.stat small,.field label{color:#6e7a90!important}
+    .notice{background:#f8faff!important;color:#465875!important}
+    .notice.good{background:#f0faf5!important}.notice.warn{background:#fff9ed!important}.notice.error{background:#fff4f5!important}
+    .empty{background:#f8faff!important;color:#6e7a90!important;border-color:#dbe3ef!important}
+    .form{padding:0!important}
+    .source-panel-head{background:#f8faff!important;color:#42516a!important;border-color:#e5eaf2!important}
+    .source-editor-area,.source-diff pre,pre{
+      background:#f8faff!important;color:#26344c!important;border:1px solid #e5eaf2!important;
+      border-radius:8px;
+    }
+    .source-toolbar button,.source-action{background:#f8faff!important;color:#42516a!important;border-color:#e5eaf2!important}
+    .field input,.field select,.field textarea,input:not([type=checkbox]),textarea,select{
+      background:#fff!important;color:#182338!important;border-color:#e5eaf2!important;
+    }
+    .admin-tab-intro{margin:0 0 14px;padding:12px 15px;background:#fff;border:1px solid #e5eaf2;border-radius:12px}
+    .admin-tab-intro h2{margin:7px 0 3px;color:#182338;font-size:16px;letter-spacing:-.02em}
+    .admin-tab-intro p{margin:0;color:#6e7a90;font-size:10.5px;line-height:1.5}
+    .admin-heading{background:#fff!important;border-color:#e5eaf2!important}
+    .admin-shortcut{background:#fff!important;border-color:#e5eaf2!important;color:#34435e!important}
+    .source-editor-grid>*{min-width:0}
   </style>
-  <link rel="stylesheet" href="/styles/buttons.css?v=2026.12.09.2">
+
 </head>
 <body class="hendy-admin-modern-layout">
   <aside class="sidebar" id="admin-sidebar" aria-label="Điều hướng quản trị HENDY">
@@ -1167,13 +1201,18 @@
     const renderFn = views[state.adminTab] || adminOverview;
     const body = renderFn();
     syncSidebarMenuState();
-    return '<div class="admin-heading"><div><h2>🛡️ HENDY CONTROL CENTER</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="vip-pill">ADMIN VERIFIED</span></div>' +
-      '<div class="admin-shortcuts">' +
-        '<button class="admin-shortcut" type="button" data-admin-tab="payments"><span>💳</span> Duyệt nạp tiền</button>' +
-        '<button class="admin-shortcut" type="button" data-admin-tab="orders"><span>🧾</span> Xử lý đơn hàng</button>' +
-        '<button class="admin-shortcut" type="button" data-admin-tab="tickets"><span>🎧</span> Ticket CSKH</button>' +
-        '<button class="admin-shortcut" type="button" data-admin-tab="users"><span>👥</span> Thành viên</button>' +
-      '</div>' + body;
+    if (state.adminTab === 'overview') {
+      return '<div class="admin-heading"><div><h2>HENDY · TỔNG QUAN VẬN HÀNH</h2><p>Xin chào ' + escapeHtml(state.boot.user.name || 'Admin') + ' · ID ' + escapeHtml(state.boot.user.id) + '</p></div><span class="status completed">Đã xác thực</span></div>' +
+        '<div class="admin-shortcuts">' +
+          '<button class="admin-shortcut" type="button" data-admin-tab="payments"><span>💳</span> Duyệt nạp tiền</button>' +
+          '<button class="admin-shortcut" type="button" data-admin-tab="orders"><span>🧾</span> Xử lý đơn hàng</button>' +
+          '<button class="admin-shortcut" type="button" data-admin-tab="tickets"><span>🎧</span> Ticket CSKH</button>' +
+          '<button class="admin-shortcut" type="button" data-admin-tab="users"><span>👥</span> Thành viên</button>' +
+        '</div>' + body;
+    }
+    return '<div class="admin-tab-intro"><span class="status">HENDY ADMIN</span><h2>' +
+      escapeHtml((adminTabTitles[state.adminTab] || ['Quản trị',''])[0]) +
+      '</h2><p>' + escapeHtml((adminTabTitles[state.adminTab] || ['',''])[1]) + '</p></div>' + body;
   }
 
   async function renderPage() {

@@ -170,3 +170,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 body.modal-open{overflow:hidden}
 @media(max-width:700px){.main-nav{gap:14px}.hero{gap:18px}.catalog-controls{flex-wrap:wrap}}
+
+.master-release-section{max-width:1200px;margin:0 auto 65px;padding:27px 26px 24px;border:1px solid #dce5f3;border-radius:18px;background:linear-gradient(120deg,#fff,#f4f7ff);box-shadow:0 14px 36px rgba(31,53,84,.055)}
+.master-release-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.master-release-heading h2{font-size:25px;letter-spacing:-.04em;margin:8px 0}
+.master-release-heading p{max-width:720px;color:#68778d;font-size:11px;line-height:1.7;margin:0}
+.master-source-link,.master-release-link{color:#315efb;font-size:10px;font-weight:850}
+.master-release-content{margin-top:18px}
+.master-release-state{display:flex;flex-direction:column;gap:6px;padding:17px;border:1px dashed #d4deee;border-radius:12px;background:#f9fbff;color:#41516b;font-size:11px}
+.master-release-state span{color:#77869a;font-size:10px;line-height:1.55}
+.master-release-state.warning{border-color:#f0dfbd;background:#fff9ed}
+.master-release-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:11px;color:#7a879a;font-size:10px}
+.master-release-meta>b{font-size:14px;color:#1d2b44}
+.master-verified{padding:5px 8px;border-radius:20px;background:#e9f8f0;color:#16845d;font-weight:850}
+.master-asset-list{display:grid;gap:8px}
+.master-asset{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 14px;border:1px solid #e2e9f3;border-radius:12px;background:#fff}
+.master-asset b,.master-asset small{display:block;overflow-wrap:anywhere}
+.master-asset b{font-size:11px;color:#263650}
+.master-asset small{font-size:9px;color:#8996a9;margin-top:4px}
+.master-asset-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.master-download{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-radius:9px;background:#315efb;color:#fff;font-size:10px;font-weight:850}
+.master-checksum{padding:8px 10px;border:1px solid #dce5f3;border-radius:8px;color:#52647e;font-size:10px;font-weight:800}
+.master-release-link{display:inline-block;margin-top:13px}
+.master-release-footnote{font-size:9px;color:#8996a9;line-height:1.6;margin:14px 0 0}
+@media(max-width:650px){.master-release-section{margin:0 14px 45px;padding:19px 14px}.master-release-heading{flex-direction:column}.master-asset{align-items:flex-start;flex-direction:column}.master-asset-actions{width:100%}.master-download,.master-checksum{flex:1;text-align:center}}

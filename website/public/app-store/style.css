@@ -57,7 +57,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .device-platforms i{width:27px;height:27px;border:1px solid #dfe7f3;border-radius:9px;display:grid;place-items:center;font-style:normal;color:#5d6d85;font-size:12px;font-weight:800}
 .floating-chip{position:absolute;z-index:4;background:white;border:1px solid #e5ebf3;box-shadow:0 12px 25px rgba(25,48,82,.1);border-radius:12px;padding:11px 15px;font-size:11px;font-weight:800;color:#45556d;display:flex;align-items:center;gap:8px}
 .floating-chip span{color:var(--blue);font-size:15px}
-.chip-windows{top:36px;right:4px}.chip-android{bottom:50px;left:-5px}.chip-ios{bottom:27px;right:15px}
+.chip-windows{top:36px;right:4px}.chip-android{bottom:50px;left:-5px}.chip-macos{bottom:27px;right:15px}
 .platform-section,.catalog-section,.install-guide,.trust-strip{max-width:1200px;margin:0 auto;padding-left:26px;padding-right:26px}
 .platform-section{padding-top:35px;padding-bottom:50px}
 .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
@@ -68,7 +68,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .platform-tile:hover,.platform-tile.active{border-color:#9bb1ff;box-shadow:0 8px 24px rgba(49,94,251,.07);transform:translateY(-2px)}
 .platform-tile.active{background:#f8faff}
 .platform-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;font-weight:800;flex-shrink:0}
-.icon-all{background:#edf1ff;color:var(--blue)}.icon-windows{background:#e8f3ff;color:#2276d7}.icon-android{background:#e6f7ef;color:#17895e}.icon-ios{background:#f0eff5;color:#263145}
+.icon-all{background:#edf1ff;color:var(--blue)}.icon-windows{background:#e8f3ff;color:#2276d7}.icon-android{background:#e6f7ef;color:#17895e}.icon-macos{background:#f0eff5;color:#263145}
 .platform-tile b{display:block;font-size:12px}.platform-tile small{display:block;font-size:10px;color:#8b97a8;margin-top:4px}
 .tile-arrow{margin-left:auto;color:#a2aec0;font-size:18px}
 .catalog-section{padding-top:42px;padding-bottom:76px}
@@ -110,7 +110,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .guide-list{display:flex;flex-direction:column;gap:12px}
 .guide-item{display:flex;align-items:flex-start;gap:15px;background:white;border:1px solid var(--line);border-radius:14px;padding:17px}
 .guide-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;font-size:18px;font-weight:850;flex-shrink:0}
-.guide-win{background:#e7f2ff;color:#2f7bc5}.guide-android{background:#e7f7ef;color:#178b5d}.guide-ios{background:#f0f1f5;color:#34445c}
+.guide-win{background:#e7f2ff;color:#2f7bc5}.guide-android{background:#e7f7ef;color:#178b5d}.guide-macos{background:#f0f1f5;color:#34445c}
 .guide-item b{font-size:12px}.guide-item p{font-size:10px;color:#7f8da1;line-height:1.7;margin:5px 0 0}
 .trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:0;padding-bottom:58px}
 .trust-strip>div{display:flex;align-items:center;gap:12px;background:#eaf0f8;border-radius:12px;padding:15px}

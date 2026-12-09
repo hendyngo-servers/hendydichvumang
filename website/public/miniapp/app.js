@@ -6,7 +6,7 @@
     try { savedBotKey = params.has('bot') ? '' : (localStorage.getItem('hendy_bot_key') || ''); } catch (_) {}
     const botKey = params.get('bot') === 'secondary' || (!params.has('bot') && savedBotKey === 'secondary') ? 'secondary' : 'primary';
     const MINI_APP_ROUTE = /^\/(?:miniapp|mini-app|app)\/?$/i.test(location.pathname);
-    const state = {boot:null,center:null,orders:[],accounts:[],payments:[],tickets:[],vouchers:{eligibleOrders:[],requests:[]},vip:{},codeTelegram:{enabled:false,services:[],requests:[]},tab:'active',supportType:'support'};
+    const state = {boot:null,center:null,orders:[],accounts:[],payments:[],tickets:[],vouchers:{eligibleOrders:[],requests:[]},vip:{},codeTelegram:{enabled:false,services:[],requests:[]},proxy:{enabled:false,connected:false,encryptionConfigured:false},tab:'active',supportType:'support'};
     const $ = (selector,root=document) => root.querySelector(selector);
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const money = value => new Intl.NumberFormat('vi-VN').format(Number(value || 0)) + 'đ';
@@ -108,6 +108,19 @@
       }else if(selected==='deposit'){
         body='<div class="cc-list-head"><h3>💳 NẠP TIỀN</h3><span>'+state.payments.length+' yêu cầu</span></div><div class="cc-deposit-form"><label class="cc-form-label" for="deposit-amount">Số tiền muốn nạp (VNĐ)</label><input id="deposit-amount" class="cc-field" type="number" min="10000" max="500000000" step="1000" value="50000"><button class="cc-primary" type="button" data-action="deposit">TẠO YÊU CẦU VIETQR</button><small style="color:#9aa4b6;font-size:10px">Ví chỉ được cộng sau khi Admin xác minh giao dịch ngân hàng.</small><div id="payment-result"></div></div>'+
           (state.payments.length?state.payments.map(item=>'<article class="cc-record"><div class="cc-record-top"><div><b>'+money(item.amount)+'</b><small>'+esc(item.payment_id||'')+' · '+esc(item.transfer_content||'')+'</small></div><span class="cc-status">'+esc(statusLabel(item.status))+'</span></div><div class="cc-record-foot"><span>'+esc(item.bank_id||'')+'</span><span>'+fmtDate(item.created_at)+'</span></div></article>').join(''):'<div class="cc-empty"><span>💳</span><b>Chưa có yêu cầu nạp tiền</b><small>Tạo yêu cầu để nhận mã VietQR riêng.</small></div>');
+      }else if(selected==='proxy'){
+        const proxy=state.proxy||{};
+        const connected=Boolean(proxy.connected),enabled=Boolean(proxy.enabled);
+        body='<div class="cc-list-head"><h3>🌐 HOMEPROXY · KẾT NỐI PROXY</h3><span class="cc-status">'+(connected?'Đã kết nối':(enabled?'Chưa kết nối':'Tạm ngưng'))+'</span></div>' +
+          '<div class="cc-notice">Key Xoay được mã hóa AES-256-GCM tại máy chủ HENDY. Không chia sẻ Key Xoay trong tin nhắn; biểu mẫu này gửi trực tiếp vào API bảo mật.</div>' +
+          '<div class="cc-record"><div class="cc-record-top"><div><b>Trạng thái tích hợp HomeProxy</b><small>'+(proxy.encryptionConfigured?'Khóa mã hóa máy chủ đã được cấu hình':'Máy chủ chưa có khóa mã hóa')+'</small></div><span class="cc-status">'+(enabled?'Đang mở':'Đang tắt')+'</span></div>' +
+          (proxy.lastAction?'<div class="cc-record-foot"><span>Lần thao tác gần nhất</span><b>'+esc(proxy.lastAction)+'</b></div>':'') +
+          (proxy.lastStatus?'<div class="cc-record-foot"><span>Kết quả gần nhất</span><b>'+esc(proxy.lastStatus)+'</b></div>':'') +
+          (proxy.lastActionAt?'<div class="cc-record-foot"><span>Thời điểm</span><span>'+fmtDate(proxy.lastActionAt)+'</span></div>':'')+'</div>' +
+          (!connected
+            ? '<form id="homeproxy-connect-form" class="cc-form-card"><label class="cc-form-label" for="homeproxy-api-key">Key Xoay HomeProxy</label><input id="homeproxy-api-key" class="cc-field" name="apiKey" type="password" minlength="16" maxlength="512" autocomplete="off" required placeholder="Dán Key Xoay HomeProxy tại đây"><small style="display:block;color:#9aa4b6;font-size:10px;line-height:1.6;margin:8px 0">Key Xoay chỉ được lưu dạng mã hóa ở máy chủ. Không đưa Key Xoay vào ảnh chụp, nội dung hỗ trợ hoặc mã nguồn.</small><button class="cc-primary" type="submit" '+(enabled&&proxy.encryptionConfigured?'':'disabled')+'>🔐 KẾT NỐI HOMEPROXY</button></form>'
+            : '<div class="cc-form-card"><b>Key Xoay đã được lưu an toàn</b><div class="cc-two-col"><button class="cc-primary" type="button" data-homeproxy-action="check">🔎 KIỂM TRA IP</button><button class="cc-primary" type="button" data-homeproxy-action="rotate">🔄 XOAY IP</button></div><button class="cc-secondary" type="button" data-homeproxy-action="disconnect">NGẮT KẾT NỐI</button></div>') +
+          (!enabled||!proxy.encryptionConfigured?'<div class="cc-notice warning">HomeProxy đang tạm khóa hoặc máy chủ chưa cấu hình khóa mã hóa. Vui lòng liên hệ CSKH, không gửi Key Xoay cho nhân viên.</div>':'');
       }else{
         const ledger=state.center?.walletHistory||[],recent=state.center?.recentTransactions||[];
         body='<div class="cc-list-head"><h3>📒 GIAO DỊCH VÀ BIẾN ĐỘNG VÍ</h3><span>'+ledger.length+' biến động</span></div>'+
@@ -140,7 +153,7 @@
         '<section class="cc-support-grid"><button class="cc-support-card abuse" type="button" data-action="support-abuse"><span class="cc-number">1</span><b>HỖ TRỢ DÍNH LẠM (60%)</b><small>Gửi mã đơn đã hoàn thành để CSKH kiểm tra trường hợp chưa nhận được điểm. Không gửi mật khẩu, mã OTP hoặc PIN.</small></button><button class="cc-support-card ticket" type="button" data-action="support-general"><span class="cc-number">2</span><b>TICKET HỖ TRỢ</b><small>Tạo yêu cầu, khiếu nại và theo dõi phản hồi của đội ngũ chăm sóc khách hàng HENDY.</small></button><button class="cc-support-card voucher" type="button" data-action="open-vouchers"><span class="cc-number">3</span><b>VOUCHER 72H</b><small>'+(eligible?'Có '+eligible+' đơn đủ điều kiện để gửi yêu cầu.':'Kiểm tra đơn chờ xử lý quá 72 giờ. Voucher chỉ được cộng sau khi Admin duyệt.')+'</small></button></section>'+
         '<a class="cc-replay '+(replayValid?'':'disabled')+'" '+(replayValid?'href="'+esc(replayUrl)+'" target="_blank" rel="noopener noreferrer"':'aria-disabled="true"')+'><span class="cc-replay-icon">▶</span><div><b>KIỂM TRA REPLAY LIVE</b><small>'+(replayValid?'Xem lại video live các đơn hàng đã hoàn tất.':'Nguồn Replay Live chưa được cấu hình; tính năng đang được phát triển.')+'</small></div></a>'+
         accountAndStats+
-        '<div class="cc-tabs" role="tablist" aria-label="Lịch sử khách hàng"><button class="'+(state.tab==='active'?'active':'')+'" data-tab="active" data-customer-tab="active">🚀 ĐANG CHẠY & CHỜ XN</button><button class="'+(state.tab==='orders'?'active':'')+'" data-tab="orders" data-customer-tab="orders">📜 LỊCH SỬ ĐƠN HÀNG</button><button class="'+(state.tab==='deposit'?'active':'')+'" data-tab="deposit" data-customer-tab="deposit">💳 NẠP TIỀN</button><button class="'+(state.tab==='transactions'?'active':'')+'" data-tab="transactions" data-customer-tab="transactions">🛒 GD ĐƠN HÀNG</button><button class="'+(state.tab==='code-telegram'?'active':'')+'" data-tab="code-telegram" data-customer-tab="code-telegram">📡 CODE TELEGRAM</button></div>'+
+        '<div class="cc-tabs" role="tablist" aria-label="Lịch sử khách hàng"><button class="'+(state.tab==='active'?'active':'')+'" data-tab="active" data-customer-tab="active">🚀 ĐANG CHẠY & CHỜ XN</button><button class="'+(state.tab==='orders'?'active':'')+'" data-tab="orders" data-customer-tab="orders">📜 LỊCH SỬ ĐƠN HÀNG</button><button class="'+(state.tab==='deposit'?'active':'')+'" data-tab="deposit" data-customer-tab="deposit">💳 NẠP TIỀN</button><button class="'+(state.tab==='transactions'?'active':'')+'" data-tab="transactions" data-customer-tab="transactions">🛒 GD ĐƠN HÀNG</button><button class="'+(state.tab==='code-telegram'?'active':'')+'" data-tab="code-telegram" data-customer-tab="code-telegram">📡 CODE TELEGRAM</button><button class="'+(state.tab==='proxy'?'active':'')+'" data-tab="proxy" data-customer-tab="proxy">🌐 HOMEPROXY</button></div>'+
         '<section class="cc-tab">'+renderTabs()+'</section></div>';
       updateMiniAppButton();
     }
@@ -158,14 +171,15 @@
       $('#connection-label').textContent='ĐANG ĐỒNG BỘ';
       const linkedAccountsRequest=MINI_APP_ROUTE?Promise.resolve({accounts:[]}):api('/api/linked-accounts');
       const codeTelegramRequest=api('/api/code-telegram/portal').catch(()=>({enabled:false,services:[],requests:[]}));
+      const proxyRequest=api('/api/proxy/homeproxy/status').catch(()=>({enabled:false,connected:false,encryptionConfigured:false}));
       const values=await Promise.all([
         api('/api/bootstrap'),api('/api/customer-center'),linkedAccountsRequest,api('/api/orders'),
-        api('/api/wallet/payment-requests'),api('/api/support/tickets'),api('/api/vouchers'),api('/api/vip'),codeTelegramRequest
+        api('/api/wallet/payment-requests'),api('/api/support/tickets'),api('/api/vouchers'),api('/api/vip'),codeTelegramRequest,proxyRequest
       ]);
-      const [boot,center,accounts,orders,payments,tickets,vouchers,vip,codeTelegram]=values;
+      const [boot,center,accounts,orders,payments,tickets,vouchers,vip,codeTelegram,proxy]=values;
       if(boot.botKey!==botKey)throw new Error('Phiên đăng nhập thuộc bot khác. Hãy mở đúng liên kết của HENDY.');
       state.boot=boot;state.center=center;state.accounts=accounts.accounts||[];state.orders=orders.orders||[];
-      state.payments=payments.requests||[];state.tickets=tickets.tickets||[];state.vouchers=vouchers;state.vip=vip;state.codeTelegram=codeTelegram||{enabled:false,services:[],requests:[]};
+      state.payments=payments.requests||[];state.tickets=tickets.tickets||[];state.vouchers=vouchers;state.vip=vip;state.codeTelegram=codeTelegram||{enabled:false,services:[],requests:[]};state.proxy=proxy||{enabled:false,connected:false,encryptionConfigured:false};
       try{localStorage.setItem('hendy_bot_key',botKey);}catch(_){}
       $('#connection-label').textContent='THÀNH VIÊN ĐÃ XÁC THỰC';
       renderDashboard();
@@ -216,6 +230,15 @@
     }
     async function submitForm(event){
       const form=event.target;
+      if(form.id==='homeproxy-connect-form'){
+        event.preventDefault();
+        const apiKey=String($('#homeproxy-api-key')?.value||'').trim();
+        if(apiKey.length<16||apiKey.length>512)throw new Error('Key Xoay phải dài từ 16 đến 512 ký tự.');
+        const data=await api('/api/proxy/homeproxy/connect',{method:'POST',body:{apiKey}});
+        toast(data.message||'Đã kết nối HomeProxy an toàn.');
+        await reloadData();
+        return;
+      }
       if(form.id==='code-telegram-order-form'){
         event.preventDefault();
         const serviceId=Number($('#ct-service')?.value||0);
@@ -254,6 +277,23 @@
       const detail=event.target.closest('[data-order-detail]');
       if(detail){orderModal(detail.dataset.orderDetail);return;}
       if(event.target.closest('[data-close-modal]')){closeModal();return;}
+      const proxyAction=event.target.closest('[data-homeproxy-action]');
+      if(proxyAction){
+        const action=proxyAction.dataset.homeproxyAction;
+        proxyAction.disabled=true;
+        try{
+          if(action==='disconnect'){
+            const result=await api('/api/proxy/homeproxy/connection',{method:'DELETE'});
+            toast(result.message||'Đã ngắt kết nối HomeProxy.');
+          }else if(action==='check'||action==='rotate'){
+            const result=await api('/api/proxy/homeproxy/'+action,{method:'POST',body:{}});
+            toast(result.result?.message||(action==='check'?'Đã kiểm tra IP.':'Đã gửi yêu cầu xoay IP.'));
+          }
+          await reloadData();
+        }catch(error){toast(error.message||'Không thể xử lý HomeProxy.','error');}
+        finally{if(proxyAction.isConnected)proxyAction.disabled=false;}
+        return;
+      }
       const del=event.target.closest('[data-delete-account]');
       if(del){await api('/api/linked-accounts/'+encodeURIComponent(del.dataset.deleteAccount),{method:'DELETE'});toast('Đã xóa liên kết.');await reloadData();accountsModal();return;}
       const action=event.target.closest('[data-action]')?.dataset.action;

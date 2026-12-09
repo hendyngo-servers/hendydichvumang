@@ -468,6 +468,7 @@ final class BotService
                 'label' => self::truncate($configuredLabel, 60),
                 'description' => self::truncate((string) ($descriptions[$action] ?? $item['description']), 160),
                 'style' => in_array($styles[$action] ?? '', ['primary', 'success', 'danger'], true) ? $styles[$action] : ($item['style'] ?? 'primary'),
+                'effect' => in_array($item['effect'] ?? '', ['spin', 'flash', 'rocket', 'bounce', 'swing', 'pulse'], true) ? $item['effect'] : 'pulse',
                 'iconCustomEmojiId' => preg_match('/^[0-9]{5,32}$/', (string) ($icons[$action] ?? '')) ? (string) $icons[$action] : '',
             ];
         }
